@@ -12,7 +12,8 @@
     "retry": "Retry",
 
     "cancel":"Cancel",
-    "save":"Save"
+    "save":"Save",
+    "refresh":"Refresh"
   },
 
   "stats": {
@@ -73,6 +74,8 @@
 
     "workingNow": "Working",
     "notWorking": "Not Working",
+    "hoursToday":"Hours Today",
+    "deliveredToday":"Delivered Today",
 
     "noWorkingDrivers": "No drivers have started work yet",
     "allDriversStarted": "All drivers have started work",
@@ -81,7 +84,15 @@
     "quickActions": "Quick Actions",
 
     "allDrivers": "Drivers",
-    "liveMap": "Live Map"
+    "liveMap": "Live Map",
+
+    "driverStatsDescription":"Live availability, deliveries and shift statistics",
+    "dashboardDescription":"Overview of drivers and delivery operations",
+    "totalTime":"Total",
+    "lastShift":"Finish",
+    "firstShift":"Start",
+    "deliveredMonth":"Month"
+    
   },
   "terms": {
     "title": "Terms & Conditions",
@@ -108,6 +119,9 @@
     "orders": "Orders",
     "shifts": "Shifts",
     "stats": "Stats",
+    "liveLocation":"Live Location",
+    "driverDetails":"Driver Details",
+    
 
     "activeOrderFailed": "Unable to load orders",
     "startShiftFirst": "Start your shift first",
@@ -225,6 +239,9 @@
 
     "password":"New Password"
   },
+  "sidebar":{
+    "operations":"Operations Dashboard"
+  },
 
   "auth": {
     "logout": "Logout",
@@ -307,5 +324,44 @@
 
     "loading": "Loading locations...",
     "unavailable": "Location unavailable"
+  },
+  "detailsOrder":{
+    "orders":"Orders",
+    "description":"Monitor active deliveries and review order history.",
+    "cancelledOnPage":"Cancelled On Page",
+    "deliveredOnPage":"Delivered On Page",
+    "activeOnPage":"Active On Page",
+    "total":"Total History",
+    "active":"Active Orders",
+    "refresh":"Refresh",
+    "filters":"Filters",
+    "search":"Search",
+    "reset":"Reset",
+    "driver":"Driver",
+    "status":"Status",
+    "from":"From",
+    "to":"To",
+    "results":"Total results",
+    "actions":"Actions",
+    "duration":"Duration",
+    "delivery":"Delivery",
+    "pickup":"Pickup",
+    "order":"Order",
+    "all":"All",
+    "activeDrop":"Active",
+    "delivered":"Delivered",
+    "cancelled":"Cancelled",
+    "allDrivers":"All Drivers",
+    "notFound":"No order found",
+    "changeFilters":"Try changing the selected filters.",
+    
+    "activeDeliveries":"Active Deliveries",
+    "currentlyActive":"Orders currently being delivered"
+    
+    
+
+
   }
+
+
 }
