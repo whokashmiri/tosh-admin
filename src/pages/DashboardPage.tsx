@@ -1,4 +1,5 @@
 
+import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
 import {
   useCallback,
   useEffect,
@@ -151,6 +152,9 @@ export default function DashboardPage() {
     void loadDashboard();
   }, [loadDashboard]);
 
+  // Real-time: shift start / end and order changes.
+  useSupervisorLiveRefresh(() => loadDashboard(true));
+
   // Use the statistics API as the source of truth
   // for working status and delivery metrics.
   const detailedDrivers: DashboardDriver[] =
@@ -285,8 +289,8 @@ export default function DashboardPage() {
               </section>
 
               {/* Driver statistics */}
-              <section className="mt-7 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5EAEA] p-5">
+              <section className="mt-3 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAEA] p-3">
                   <div>
                     <h3 className="text-base font-black text-[#07393C]">
                       {t("supervisor.drivers", "Drivers")}
@@ -303,7 +307,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => navigate("/dashboard/drivers")}
-                    className="flex items-center gap-2 rounded-xl bg-[#07393C] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2C666E]"
+                    className="flex items-center gap-2 rounded-xl bg-[#07393C] px-2 py-2 text-xs font-bold text-white transition hover:bg-[#2C666E]"
                   >
                     <Plus size={15} />
 

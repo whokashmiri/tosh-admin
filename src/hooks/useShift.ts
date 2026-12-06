@@ -7,6 +7,7 @@ import {
 } from "../api";
 
 import type { DriverShift } from "../types/shift";
+import { onMyShiftUpdate } from "../socket/socket";
 
 import {
     formatDuration,
@@ -60,6 +61,16 @@ export function useShift(locale: "ar" | "en" = "ar") {
     };
 
     void initialize();
+  }, [loadActiveShift]);
+
+
+  // Server-side shift changes (e.g. midnight auto-close).
+  useEffect(() => {
+    const remove = onMyShiftUpdate(() => {
+      void loadActiveShift().catch(() => undefined);
+    });
+
+    return remove;
   }, [loadActiveShift]);
 
   useEffect(() => {
@@ -149,6 +160,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
     startShift: start,
     endShift: end,
 
-    refresh: loadActiveShift,
+    refresh: () => loadActiveShift(),
   };
 }

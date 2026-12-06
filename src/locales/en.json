@@ -302,7 +302,9 @@
     "activate": "Activate Driver",
 
     "callFailed": "Unable to open the phone app",
-    "whatsappFailed": "Unable to open WhatsApp"
+    "whatsappFailed": "Unable to open WhatsApp",
+    "manageDescription":"Manage drivers, vehicles and account access.",
+    "activeAccounts":"Active Accounts"
   },
 
   "location": {
@@ -357,10 +359,42 @@
     
     "activeDeliveries":"Active Deliveries",
     "currentlyActive":"Orders currently being delivered"
-    
-    
-
-
+  },
+  "statsPage":{
+    "header":"Statistics",
+    "description":"Monitor active deliveries and review order history.",
+    "refresh":"Refresh",
+    "totalDrivers":"Total Drivers",
+    "subtitle":"Currently On Shift",
+    "workingNow":"Working Now",
+    "active":"Active Accounts",
+    "inactive":"Inactive Accounts",
+    "performance":"Team Performance",
+    "month":"Month",
+    "week":"Week",
+    "today":"Today",
+    "workHours":"Work Hours",
+    "cancelled":"Cancelled",
+    "delivered":"Delivered",
+    "pickedUp":"Picked up",
+    "totalOrders":"Total Orders",
+    "distribution":"Order Distribution",
+    "breakDown":"Breakdown for ",
+    "working":"Working Hours",
+    "customReport":"Custom Report",
+    "selectRange":"Select a date range and optionally filter by driver.",
+    "driver":"Driver",
+    "from":"From",
+    "to":"To",
+    "analyze":"Analyze",
+    "reset":"Reset",
+    "entireTeam":"Entire Team"
+  },
+   "locationPage": {
+    "onMap": "On Map",
+    "working": "Working",
+    "freshGps": "Fresh GPS",
+    "drivers": "Drivers"
   }
 
 

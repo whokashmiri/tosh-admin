@@ -29,6 +29,7 @@ import {
   getSupervisorDashboardStats,
   getSupervisorRangeStats,
 } from "../api/statsApi";
+import { useTranslation } from "react-i18next";
 
 import {
   getMyDrivers,
@@ -53,7 +54,9 @@ import type {
   Driver,
 } from "../types/driver";
 
+
 export default function StatsPage() {
+  const {t} = useTranslation();
   const [
     dashboard,
     setDashboard,
@@ -285,6 +288,182 @@ export default function StatsPage() {
         selectedDriverId,
     );
 
+
+
+
+    /* =========================================================
+   PERIOD OVERVIEW
+========================================================= */
+
+function PeriodOverview({
+  stats,
+}: {
+  stats: PeriodStats;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <MetricCard
+        label= {t("statsPage.distribution", " Order Distribution")}
+       
+        value={
+          stats.orders.total
+        }
+        icon={
+          <Package
+            size={17}
+          />
+        }
+      />
+
+      <MetricCard
+      label= {t("statsPage.pickedUp", " Picked Up")}
+        
+        value={
+          stats.orders
+            .pickedUp
+        }
+        icon={
+          <Truck
+            size={17}
+          />
+        }
+      />
+
+      <MetricCard
+      label= {t("statsPage.delivered", " Delivered")}
+        
+        value={
+          stats.orders
+            .delivered
+        }
+        icon={
+          <CheckCircle2
+            size={17}
+          />
+        }
+      />
+
+      <MetricCard
+         label= {t("statsPage.cancelled", " Cancelled")}
+        value={
+          stats.orders
+            .cancelled
+        }
+        icon={
+          <XCircle
+            size={17}
+          />
+        }
+      />
+
+      <MetricCard
+        label= {t("statsPage.workHours", " Work Hours")}
+        value={formatHours(
+          stats.work
+            .totalHours,
+        )}
+        icon={
+          <Clock3
+            size={17}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+
+/* =========================================================
+   PERIOD SELECTOR
+========================================================= */
+
+function PeriodSelector({
+  value,
+  onChange,
+}: {
+  value: StatsPeriod;
+  onChange: (value: StatsPeriod) => void;
+}) {
+  const options: {
+    value: StatsPeriod;
+    label: string;
+  }[] = [
+    {
+      value: "today",
+      label: t("statsPage.today", "Today"),
+    },
+    {
+      value: "week",
+      label: t("statsPage.week", "Week"),
+    },
+    {
+      value: "month",
+      label: t("statsPage.month", "Month"),
+    },
+  ];
+
+  return (
+    <div className="inline-flex rounded-xl bg-[#F0EDEE] p-1">
+      {options.map((option) => {
+        const active = value === option.value;
+
+        return (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => onChange(option.value)}
+            className={`rounded-lg px-4 py-2 text-[11px] font-black transition ${
+              active
+                ? "bg-[#07393C] text-white shadow-sm"
+                : "text-[#667577] hover:text-[#07393C]"
+            }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+
+
+
+/* =========================================================
+   ORDER DISTRIBUTION
+========================================================= */
+
+function OrderDistribution({
+  stats,
+}: {
+  stats: PeriodStats["orders"];
+}) {
+  const total = Math.max(stats.total, 1);
+
+  return (
+    <div className="space-y-5">
+      <DistributionRow
+        label={t("statsPage.pickedUp", "Picked Up")}
+        value={stats.pickedUp}
+        total={total}
+      />
+
+      <DistributionRow
+        label={t("statsPage.delivered", "Delivered")}
+        value={stats.delivered}
+        total={total}
+      />
+
+      <DistributionRow
+        label={t("statsPage.cancelled", "Cancelled")}
+        value={stats.cancelled}
+        total={total}
+      />
+    </div>
+  );
+}
+
+
   return (
     <div className="min-h-screen bg-[#F4F6F6]">
       <DashboardSidebar />
@@ -306,14 +485,13 @@ export default function StatsPage() {
                 />
 
                 <h1 className="text-2xl font-black text-[#07393C]">
-                  Statistics
+                  {t("statsPage.header", " Statistics")}
+                  
                 </h1>
               </div>
 
               <p className="mt-1 text-sm text-[#667577]">
-                Monitor drivers,
-                deliveries and working
-                hours.
+                {t("statsPage.description", " Monitor drivers, deliveries and working hours.")}
               </p>
             </div>
 
@@ -335,8 +513,8 @@ export default function StatsPage() {
                     : ""
                 }
               />
-
-              Refresh
+ {t("statsPage.refresh", " Refresh")}
+              
             </button>
           </div>
 
@@ -356,7 +534,8 @@ export default function StatsPage() {
 
               <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                  title="Total Drivers"
+                  title= {t("statsPage.totalDrivers", " Total Drivers")}
+
                   value={
                     dashboard.drivers
                       .total
@@ -369,7 +548,7 @@ export default function StatsPage() {
                 />
 
                 <StatCard
-                  title="Working Now"
+                  title={t("statsPage.workingNow", " Working Now")}
                   value={
                     dashboard.drivers
                       .workingNow
@@ -379,11 +558,11 @@ export default function StatsPage() {
                       size={20}
                     />
                   }
-                  subtitle="Currently on shift"
+                  subtitle={t("statsPage.subtitle", " Currently On Shift")}
                 />
 
                 <StatCard
-                  title="Active Accounts"
+                  title={t("statsPage.active", " Active Accounts")}
                   value={
                     dashboard.drivers
                       .active
@@ -396,7 +575,7 @@ export default function StatsPage() {
                 />
 
                 <StatCard
-                  title="Inactive Accounts"
+                  title={t("statsPage.inactive", " Inactive Accounts")}
                   value={
                     dashboard.drivers
                       .inactive
@@ -417,14 +596,10 @@ export default function StatsPage() {
                 <div className="flex flex-col gap-4 border-b border-[#EDF0F0] p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="text-sm font-black text-[#07393C]">
-                      Team Performance
+                      {t("statsPage.performance", " Team Performance")}
+                      
                     </h2>
 
-                    <p className="mt-1 text-xs text-[#667577]">
-                      {
-                        dashboard.timezone
-                      }
-                    </p>
                   </div>
 
                   <PeriodSelector
@@ -457,11 +632,13 @@ export default function StatsPage() {
                   <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm">
                     <div className="mb-6">
                       <h2 className="text-sm font-black text-[#07393C]">
-                        Order Distribution
+                         {t("statsPage.distribution", " Order Distribution")}
+                        
                       </h2>
 
                       <p className="mt-1 text-xs text-[#667577]">
-                        Breakdown for{" "}
+                        {t("statsPage.breakDown", "Breakdown for")}
+                        {" "}
                         {getPeriodLabel(
                           selectedPeriod,
                         ).toLowerCase()}
@@ -477,13 +654,9 @@ export default function StatsPage() {
 
                   <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm">
                     <h2 className="text-sm font-black text-[#07393C]">
-                      Working Hours
+                       {t("statsPage.working", " Working Hours")}
+                     
                     </h2>
-
-                    <p className="mt-1 text-xs text-[#667577]">
-                      Total team working
-                      time
-                    </p>
 
                     <div className="mt-7 flex flex-col items-center justify-center py-4 text-center">
                       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF4F4] text-[#07393C]">
@@ -497,18 +670,6 @@ export default function StatsPage() {
                           periodStats
                             .work
                             .totalHours,
-                        )}
-                      </div>
-
-                      <div className="mt-1 text-xs font-semibold text-[#667577]">
-                        total hours
-                      </div>
-
-                      <div className="mt-3 text-[10px] text-[#8A989A]">
-                        {formatSeconds(
-                          periodStats
-                            .work
-                            .totalSeconds,
                         )}
                       </div>
                     </div>
@@ -529,14 +690,13 @@ export default function StatsPage() {
                     />
 
                     <h2 className="text-sm font-black text-[#07393C]">
-                      Custom Report
+                      {t("statsPage.customReport", " Custom Report")}
+                      
                     </h2>
                   </div>
 
                   <p className="mt-1 text-xs text-[#667577]">
-                    Select a date range
-                    and optionally filter
-                    by driver.
+                    {t("statsPage.selectRange", "Select a date range and optionally filter by driver.")}
                   </p>
                 </div>
 
@@ -546,7 +706,9 @@ export default function StatsPage() {
 
                     <div>
                       <FilterLabel>
-                        Driver
+ {t("statsPage.driver", "Driver")}
+                        
+                        
                       </FilterLabel>
 
                       <select
@@ -569,7 +731,9 @@ export default function StatsPage() {
                         className="h-10 w-full rounded-xl border border-[#CAD4D4] bg-white px-3 text-xs text-[#07393C] outline-none transition focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10"
                       >
                         <option value="">
-                          Entire Team
+
+                          {t("statsPage.entireTeam", "Entire Team")}
+                          
                         </option>
 
                         {drivers.map(
@@ -608,7 +772,8 @@ export default function StatsPage() {
 
                     <div>
                       <FilterLabel>
-                        From
+                        {t("statsPage.from", "From")}
+                        
                       </FilterLabel>
 
                       <input
@@ -652,7 +817,7 @@ export default function StatsPage() {
 
                     <div>
                       <FilterLabel>
-                        To
+                        {t("statsPage.to", "To")}
                       </FilterLabel>
 
                       <input
@@ -709,8 +874,8 @@ export default function StatsPage() {
                             }
                           />
                         )}
-
-                        Analyze
+{t("statsPage.analyze", "Analyze")}
+                        
                       </button>
                     </div>
 
@@ -728,7 +893,7 @@ export default function StatsPage() {
                           size={14}
                         />
 
-                        Reset
+                       {t("statsPage.reset", "Reset")}
                       </button>
                     </div>
                   </div>
@@ -788,195 +953,9 @@ export default function StatsPage() {
   );
 }
 
-/* =========================================================
-   PERIOD SELECTOR
-========================================================= */
 
-function PeriodSelector({
-  value,
-  onChange,
-}: {
-  value: StatsPeriod;
 
-  onChange: (
-    value: StatsPeriod,
-  ) => void;
-}) {
-  const options: {
-    value: StatsPeriod;
-    label: string;
-  }[] = [
-    {
-      value: "today",
-      label: "Today",
-    },
-    {
-      value: "week",
-      label: "Week",
-    },
-    {
-      value: "month",
-      label: "Month",
-    },
-  ];
 
-  return (
-    <div className="inline-flex rounded-xl bg-[#F0EDEE] p-1">
-      {options.map(
-        (option) => {
-          const active =
-            value ===
-            option.value;
-
-          return (
-            <button
-              key={
-                option.value
-              }
-              type="button"
-              onClick={() =>
-                onChange(
-                  option.value,
-                )
-              }
-              className={`rounded-lg px-4 py-2 text-[11px] font-black transition ${
-                active
-                  ? "bg-[#07393C] text-white shadow-sm"
-                  : "text-[#667577] hover:text-[#07393C]"
-              }`}
-            >
-              {
-                option.label
-              }
-            </button>
-          );
-        },
-      )}
-    </div>
-  );
-}
-
-/* =========================================================
-   PERIOD OVERVIEW
-========================================================= */
-
-function PeriodOverview({
-  stats,
-}: {
-  stats: PeriodStats;
-}) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      <MetricCard
-        label="Total Orders"
-        value={
-          stats.orders.total
-        }
-        icon={
-          <Package
-            size={17}
-          />
-        }
-      />
-
-      <MetricCard
-        label="Picked Up"
-        value={
-          stats.orders
-            .pickedUp
-        }
-        icon={
-          <Truck
-            size={17}
-          />
-        }
-      />
-
-      <MetricCard
-        label="Delivered"
-        value={
-          stats.orders
-            .delivered
-        }
-        icon={
-          <CheckCircle2
-            size={17}
-          />
-        }
-      />
-
-      <MetricCard
-        label="Cancelled"
-        value={
-          stats.orders
-            .cancelled
-        }
-        icon={
-          <XCircle
-            size={17}
-          />
-        }
-      />
-
-      <MetricCard
-        label="Work Hours"
-        value={formatHours(
-          stats.work
-            .totalHours,
-        )}
-        icon={
-          <Clock3
-            size={17}
-          />
-        }
-      />
-    </div>
-  );
-}
-
-/* =========================================================
-   ORDER DISTRIBUTION
-========================================================= */
-
-function OrderDistribution({
-  stats,
-}: {
-  stats: PeriodStats["orders"];
-}) {
-  const total =
-    Math.max(
-      stats.total,
-      1,
-    );
-
-  return (
-    <div className="space-y-5">
-      <DistributionRow
-        label="Picked Up"
-        value={
-          stats.pickedUp
-        }
-        total={total}
-      />
-
-      <DistributionRow
-        label="Delivered"
-        value={
-          stats.delivered
-        }
-        total={total}
-      />
-
-      <DistributionRow
-        label="Cancelled"
-        value={
-          stats.cancelled
-        }
-        total={total}
-      />
-    </div>
-  );
-}
 
 function DistributionRow({
   label,

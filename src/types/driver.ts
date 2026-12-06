@@ -82,14 +82,9 @@ export interface UpdateDriverPayload {
   password?: string;
   vehicleType?: VehicleType | null;
 
-  /** null or empty string clears the plate. */
   vehiclePlateNumber?: string | null;
 
-  /**
-   * undefined = do not update
-   * null = clear accommodation
-   * object = update provided accommodation fields
-   */
+ 
   accommodation?: DriverAccommodation | null;
 
   profilePictureFile?: File | null;

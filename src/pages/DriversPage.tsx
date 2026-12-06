@@ -1,4 +1,5 @@
 
+import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
 import {
   useCallback,
   useEffect,
@@ -131,10 +132,10 @@ export default function DriversPage() {
     string | null
   >(null);
 
-  const loadDrivers = useCallback(async () => {
+  const loadDrivers = useCallback(async (silent = false) => {
     try {
       setError(null);
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
 
       const response = await getMyDrivers();
 
@@ -153,6 +154,9 @@ export default function DriversPage() {
   useEffect(() => {
     void loadDrivers();
   }, [loadDrivers]);
+
+  // Real-time: driver started / ended a shift.
+  useSupervisorLiveRefresh(() => loadDrivers(true), { orders: false });
 
   const filteredDrivers = useMemo(() => {
     const query = search.trim().toLowerCase();

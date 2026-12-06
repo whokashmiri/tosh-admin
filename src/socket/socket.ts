@@ -59,17 +59,13 @@ function createSocket(): Socket {
     console.log("[Socket] Reconnected:", attempt);
   });
 
-  /*
-   * Read the current token on every connection,
-   * including automatic reconnection.
-   */
+ 
   instance.io.on("reconnect_attempt", () => {
     void Promise.resolve(getToken())
       .then((token) => {
         if (token) {
           instance.auth = { token };
         } else {
-          // Do not reconnect with expired account credentials.
           instance.disconnect();
         }
       })
@@ -179,12 +175,6 @@ export async function connectSocket(): Promise<Socket> {
   }
 }
 
-/**
- * Disconnect on logout or when changing accounts.
- *
- * Do not use this in normal LiveLocation component
- * cleanup if other screens share the socket.
- */
 export function disconnectSocket(): void {
   if (!socket) return;
 
@@ -196,14 +186,7 @@ export function disconnectSocket(): void {
   connectingPromise = null;
 }
 
-/**
- * DRIVER -> BACKEND
- *
- * Retained for compatibility.
- *
- * The current backend listens for:
- * driver:location
- */
+
 export async function emitDriverLocation(
   payload: DriverLiveLocationPayload,
 ): Promise<LocationAcknowledgement> {
@@ -251,13 +234,7 @@ export async function emitDriverLocation(
   );
 }
 
-/**
- * SUPERVISOR <- BACKEND
- *
- * Receives accepted live positions from:
- * - Foreground Socket.IO tracking
- * - Background HTTP tracking
- */
+
 export function onDriverLocationUpdate(
   callback: (
     update: DriverLiveLocationUpdate,
@@ -311,5 +288,63 @@ export function onSocketConnectError(
 
   return () => {
     instance.off("connect_error", callback);
+  };
+}
+
+
+export interface DriverShiftUpdate {
+  driverId: string;
+  shiftId: string;
+  isWorking: boolean;
+  startedAt: string | null;
+  endedAt: string | null;
+  endReason?: "manual" | "midnight" | null;
+}
+
+export interface DriverOrderUpdate {
+  driverId: string;
+  orderId: string;
+  status: "picked_up" | "delivered" | "cancelled";
+  pickupTime?: string | null;
+  deliveryTime?: string | null;
+}
+
+export function onDriverShiftUpdate(
+  callback: (update: DriverShiftUpdate) => void,
+): () => void {
+  const instance = createSocket();
+
+  instance.on("driver:shift:update", callback);
+
+  return () => {
+    instance.off("driver:shift:update", callback);
+  };
+}
+
+export function onDriverOrderUpdate(
+  callback: (update: DriverOrderUpdate) => void,
+): () => void {
+  const instance = createSocket();
+
+  instance.on("driver:order:update", callback);
+
+  return () => {
+    instance.off("driver:order:update", callback);
+  };
+}
+
+/*
+ * DRIVER <- BACKEND
+ * Own shift changed on the server (e.g. midnight auto-close).
+ */
+export function onMyShiftUpdate(
+  callback: (update: DriverShiftUpdate) => void,
+): () => void {
+  const instance = createSocket();
+
+  instance.on("shift:update", callback);
+
+  return () => {
+    instance.off("shift:update", callback);
   };
 }

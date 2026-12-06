@@ -36,6 +36,7 @@ import { getMyDrivers } from "../api/driverApi";
 import {
   connectSocket,
   onDriverLocationUpdate,
+  onDriverShiftUpdate,
   onSocketConnect,
   onSocketDisconnect,
   onSocketConnectError,
@@ -51,7 +52,7 @@ import type {
 } from "../types/location";
 
 const MAP_STYLE =
-  "https://tiles.openfreemap.org/styles/liberty";
+  "https://tiles.openfreemap.org/styles/bright";
 
 const DEFAULT_CENTER = {
   longitude: 46.6753,
@@ -420,6 +421,18 @@ export default function LiveLocationPage() {
       },
     );
 
+    // Shift start / end (incl. midnight auto-close) flips status instantly.
+    const cleanupShift = onDriverShiftUpdate((update) => {
+      if (!active || !update.driverId) return;
+
+      statusReceivedAtRef.current[update.driverId] = Date.now();
+
+      setWorkingStatus((current) => ({
+        ...current,
+        [update.driverId]: update.isWorking,
+      }));
+    });
+
     const cleanupConnect = onSocketConnect(() => {
       if (!active) return;
 
@@ -456,6 +469,7 @@ export default function LiveLocationPage() {
     return () => {
       active = false;
       cleanupLocation();
+      cleanupShift();
       cleanupConnect();
       cleanupDisconnect();
       cleanupError();
@@ -674,10 +688,10 @@ export default function LiveLocationPage() {
           </div>
 
           <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <LocationStat title="On Map" value={mappedLocations.length} icon={<MapPin size={19} />} />
-            <LocationStat title="Working" value={workingCount} icon={<LocateFixed size={19} />} />
-            <LocationStat title="Fresh GPS" value={freshCount} icon={<RefreshCw size={19} />} />
-            <LocationStat title="Drivers" value={drivers.length} icon={<Users size={19} />} />
+            <LocationStat title={t("locationPage.onMap", "On Map")} value={mappedLocations.length} icon={<MapPin size={19} />} />
+            <LocationStat title={t("locationPage.working", "Working")} value={workingCount} icon={<LocateFixed size={19} />} />
+            <LocationStat title={t("locationPage.freshGps", "Fresh GPS")} value={freshCount} icon={<RefreshCw size={19} />} />
+            <LocationStat title={t("locationPage.drivers", "Drivers")} value={drivers.length} icon={<Users size={19} />} />
           </div>
 
           {error && (

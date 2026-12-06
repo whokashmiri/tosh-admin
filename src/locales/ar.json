@@ -306,7 +306,9 @@
     "activate": "تفعيل السائق",
 
     "callFailed": "تعذر فتح تطبيق الهاتف",
-    "whatsappFailed": "تعذر فتح واتساب"
+    "whatsappFailed": "تعذر فتح واتساب",
+    "manageDescription": "إدارة السائقين والمركبات وصلاحيات الوصول إلى الحساب.",
+    "activeAccounts": "الحسابات النشطة"
   },
 
   "location": {
@@ -358,6 +360,46 @@
     "allDrivers": "جميع السائقين",
     "activeDeliveries": "عمليات التوصيل النشطة",
   "currentlyActive": "الطلبات التي يتم توصيلها حالياً"
+  },
+  "statsPage": {
+  "header": "الإحصائيات",
+  "description": "راقب عمليات التوصيل النشطة وراجع سجل الطلبات.",
+  "refresh": "تحديث",
+  "totalDrivers": "إجمالي السائقين",
+  "workingNow": "يعملون الآن",
+  "active": "الحسابات النشطة",
+  "inactive": "الحسابات غير النشطة",
+  "performance": "أداء الفريق",
+  "month": "الشهر",
+  "week": "الأسبوع",
+  "today": "اليوم",
+  "workHours": "ساعات العمل",
+  "cancelled": "ملغاة",
+  "delivered": "تم التسليم",
+  "pickedUp": "تم الاستلام",
+  "totalOrders": "إجمالي الطلبات",
+  "distribution": "توزيع الطلبات",
+  "breakDown": "تفصيل اليوم",
+  "working": "ساعات العمل",
+  "customReport": "تقرير مخصص",
+  "selectRange": "اختر نطاقًا زمنيًا ويمكنك اختياريًا التصفية حسب السائق.",
+  "driver": "السائق",
+  "from": "من",
+  "to": "إلى",
+  "analyze": "تحليل",
+  "reset": "إعادة تعيين",
+  "entireTeam": "جميع أعضاء الفريق",
+  "subtitle": "في نوبة العمل حالياً"
+
+},
+
+   "locationPage": {
+    "onMap": "على الخريطة",
+    "working": "يعملون",
+    "freshGps": "موقع GPS حديث",
+    "drivers": "السائقون"
   }
+
+
 
 }

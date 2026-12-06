@@ -1,3 +1,4 @@
+import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
 import {
   useCallback,
   useEffect,
@@ -5,6 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
+
 
 import {
   CalendarDays,
@@ -64,6 +67,7 @@ const EMPTY_PAGINATION: OrderPagination = {
 };
 
 export default function OrdersPage() {
+  const {t}  = useTranslation();
   const [
     activeOrders,
     setActiveOrders,
@@ -156,9 +160,9 @@ export default function OrdersPage() {
    * on history filters.
    */
   const loadInitialData =
-    useCallback(async () => {
+    useCallback(async (silent = false) => {
       try {
-        setLoadingInitial(true);
+        if (!silent) setLoadingInitial(true);
 
         setError(null);
 
@@ -273,6 +277,15 @@ export default function OrdersPage() {
   useEffect(() => {
     void loadOrders();
   }, [loadOrders]);
+
+  // Real-time: pickups / deliveries / cancellations.
+  useSupervisorLiveRefresh(
+    () => {
+      void loadInitialData(true);
+      void loadOrders();
+    },
+    { shifts: false },
+  );
 
   /*
    * Search is local to the currently
@@ -398,13 +411,7 @@ export default function OrdersPage() {
     }
   }
 
-  /*
-   * These are counts from the currently
-   * loaded history page.
-   *
-   * For global totals by status, use
-   * your stats API instead.
-   */
+
   const deliveredCount =
     orders.filter(
       (order) =>
@@ -441,13 +448,16 @@ export default function OrdersPage() {
           <div className="mb-1 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-2xl font-black text-[#07393C]">
-                Orders
+                {t("detailsOrder.Orders" , "Orders")}
+                
+                
               </h1>
 
               <p className="mt-1 text-sm text-[#667577]">
-                Monitor active
-                deliveries and review
-                order history.
+                {t("detailsOrder.description", "Monitor active deliveries and review order history.")}
+                
+                
+                
               </p>
             </div>
 
@@ -469,8 +479,8 @@ export default function OrdersPage() {
                     : ""
                 }
               />
-
-              Refresh
+              {t("detailsOrder.refresh" , "Refresh")}
+              
             </button>
           </div>
 
@@ -480,7 +490,7 @@ export default function OrdersPage() {
 
           <section className="mb-1 grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
             <OrderStat
-              label="Active Orders"
+              label={t("detailsOrder.active" , "Active Orders")}
               value={
                 activeOrders.length
               }
@@ -492,7 +502,7 @@ export default function OrdersPage() {
             />
 
             <OrderStat
-              label="Total History"
+              label={t("detailsOrder.total" , "Total History")}
               value={
                 pagination.total
               }
@@ -504,7 +514,7 @@ export default function OrdersPage() {
             />
 
             <OrderStat
-              label="Delivered On Page"
+             label={t("detailsOrder.deliveredOnPage" , "Delivered On Page")}
               value={
                 deliveredCount
               }
@@ -516,7 +526,7 @@ export default function OrdersPage() {
             />
 
             <OrderStat
-              label="Cancelled On Page"
+              label={t("detailsOrder.cancelledOnPage" , "Cancelled On Page")}
               value={
                 cancelledCount
               }
@@ -539,12 +549,14 @@ export default function OrdersPage() {
                 <div className="flex items-center justify-between border-b border-[#EDF0F0] px-3 py-3">
                   <div className="flex  flex-row gap-5 border-[#EDF0F0]">
                     <h2 className="text-sm font-black text-[#07393C]">
-                      Active Deliveries
+                      {t("detailsOrder.activeDeliveries" , "Active Deliveries")}
+                      
                     </h2>
 
                     <p className=" text-xs text-[#667577]">
-                      Orders currently
-                      being delivered
+                       {t("detailsOrder.currentlyActive" , "Orders currently  being delivered")}
+                      
+                     
                     </p>
                   </div>
 
@@ -591,7 +603,8 @@ export default function OrdersPage() {
                 />
 
                 <h2 className="text-sm font-black text-[#07393C]">
-                  Filters
+                  {t("detailsOrder.filters" , "Filters")}
+                  
                 </h2>
               </div>
 
@@ -605,8 +618,8 @@ export default function OrdersPage() {
                 <RotateCcw
                   size={13}
                 />
-
-                Reset
+{t("detailsOrder.reset" , "Reset")}
+                
               </button>
             </div>
 
@@ -615,7 +628,9 @@ export default function OrdersPage() {
 
               <div>
                 <FilterLabel>
-                  Search
+                  {t("detailsOrder.search" , "Search")}
+
+                  
                 </FilterLabel>
 
                 <div className="relative">
@@ -647,7 +662,8 @@ export default function OrdersPage() {
 
               <div>
                 <FilterLabel>
-                  Driver
+                  {t("detailsOrder.driver" , "Driver")}
+                  
                 </FilterLabel>
 
                 <select
@@ -666,7 +682,8 @@ export default function OrdersPage() {
                   className="h-10 w-full rounded-xl border border-[#CAD4D4] bg-white px-3 text-xs text-[#07393C] outline-none transition focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10"
                 >
                   <option value="">
-                    All Drivers
+                    {t("detailsOrder.allDrivers" , "All Drivers")}
+                    
                   </option>
 
                   {drivers.map(
@@ -697,7 +714,8 @@ export default function OrdersPage() {
 
               <div>
                 <FilterLabel>
-                  Status
+                  {t("detailsOrder.status" , "Status")}
+                  
                 </FilterLabel>
 
                 <select
@@ -716,19 +734,23 @@ export default function OrdersPage() {
                   className="h-10 w-full rounded-xl border border-[#CAD4D4] bg-white px-3 text-xs text-[#07393C] outline-none transition focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10"
                 >
                   <option value="all">
-                    All
+                    {t("detailsOrder.all" , "All")}
+                    
                   </option>
 
                   <option value="picked_up">
-                    Active
+                    {t("detailsOrder.active" , "Active")}
+                    
                   </option>
 
                   <option value="delivered">
-                    Delivered
+                    {t("detailsOrder.delivered" , "Delivered")}
+                    
                   </option>
 
                   <option value="cancelled">
-                    Cancelled
+                    {t("detailsOrder.cancelled" , "Cancelled")}
+                    
                   </option>
                 </select>
               </div>
@@ -737,7 +759,8 @@ export default function OrdersPage() {
 
               <div>
                 <FilterLabel>
-                  From
+                  {t("detailsOrder.from" , "From")}
+                  
                 </FilterLabel>
 
                 <input
@@ -764,7 +787,8 @@ export default function OrdersPage() {
 
               <div>
                 <FilterLabel>
-                  To
+                  {t("detailsOrder.to" , "To")}
+                  
                 </FilterLabel>
 
                 <input
@@ -873,17 +897,15 @@ export default function OrdersPage() {
           <section className="overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
             <div className="flex flex-col gap-3 border-b border-[#EDF0F0] px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-row gap-3 ">
-                <h2 className="text-sm font-black text-[#07393C]">
-                  Order History
-                </h2>
 
                 <p className=" text-xs text-[#667577]">
                   {pagination.total}{" "}
-                  total result
+                  {t("detailsOrder.results" , "total result")}
+                  
                   {pagination.total ===
                   1
                     ? ""
-                    : "s"}
+                    : ""}
                 </p>
               </div>
 
@@ -892,21 +914,24 @@ export default function OrdersPage() {
                   {
                     pickedUpCount
                   }{" "}
-                  active on page
+                  {t("detailsOrder.activeOnPage" , "active on page")}
+                  
                 </span>
 
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
                   {
                     deliveredCount
                   }{" "}
-                  delivered on page
+                  {t("detailsOrder.deliveredOnPage" , "delivered on page")}
+                  
                 </span>
 
                 <span className="rounded-full bg-red-50 px-3 py-1 text-red-700">
                   {
                     cancelledCount
                   }{" "}
-                  cancelled on page
+                  {t("detailsOrder.cancelledOnPage" , "cancelled on page")}
+                  
                 </span>
               </div>
             </div>
@@ -922,12 +947,13 @@ export default function OrdersPage() {
                 />
 
                 <p className="mt-3 text-sm font-bold text-[#07393C]">
-                  No orders found
+                  {t("detailsOrder.notFound" , " No orders found")}
+                 
                 </p>
 
                 <p className="mt-1 text-xs text-[#667577]">
-                  Try changing the
-                  selected filters.
+                  {t("detailsOrder.changeFilters" , "Try changing the selected filters.")}
+                
                 </p>
               </div>
             ) : (
@@ -937,31 +963,38 @@ export default function OrdersPage() {
                     <thead>
                       <tr className="border-b border-[#EDF0F0] bg-[#F8FAFA] text-left">
                         <TableHead>
-                          Order
+                          {t("detailsOrder.order" , " Order")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Driver
+                           {t("detailsOrder.driver" , " Driver")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Status
+                           {t("detailsOrder.status" , " Status")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Pickup
+                          {t("detailsOrder.pickup" , " Pickup")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Delivery
+                           {t("detailsOrder.delivery" , " Delivery")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Duration
+                           {t("detailsOrder.duration" , " Duration")}
+                          
                         </TableHead>
 
                         <TableHead>
-                          Actions
+                          {t("detailsOrder.actions" , " Actions")}
+                          
                         </TableHead>
                       </tr>
                     </thead>

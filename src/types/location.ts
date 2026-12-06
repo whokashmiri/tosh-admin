@@ -121,22 +121,10 @@ export interface DriverShiftLocationHistoryResponse {
   locations: LocationHistoryPoint[];
 }
 
-/**
- * DRIVER -> BACKEND
- *
- * Foreground GPS transmission.
- * Socket event: driver:location
- */
+
 export type DriverLiveLocationPayload = LocationPayload;
 
-/**
- * BACKEND -> SUPERVISOR
- *
- * Received after the backend accepts a new GPS
- * coordinate from either Socket.IO or HTTP.
- *
- * Socket event: driver:location:update
- */
+
 export interface DriverLiveLocationUpdate {
   driverId: string;
 
@@ -153,9 +141,6 @@ export interface DriverLiveLocationUpdate {
   isWorking: boolean;
 }
 
-/**
- * Acknowledgement from the backend.
- */
 export interface LocationAcknowledgement {
   success: boolean;
 
