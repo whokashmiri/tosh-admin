@@ -12,7 +12,8 @@
 
     "retry": "إعادة المحاولة",
     "cancel": "إلغاء",
-    "save": "حفظ"
+    "save": "حفظ",
+    "refresh":"تحديث"
   },
 
   "stats": {
@@ -73,6 +74,9 @@
 
     "workingNow": "يعمل الآن",
     "notWorking": "لا يعمل",
+    "hoursToday":"ساعات العمل اليوم",
+    "deliveredToday":"تم تسليمها اليوم",
+
 
     "noWorkingDrivers": "لم يبدأ أي سائق العمل بعد",
     "allDriversStarted": "جميع السائقين بدأوا العمل",
@@ -81,7 +85,13 @@
     "quickActions": "إجراءات سريعة",
 
     "allDrivers": "السائقون",
-    "liveMap": "الخريطة المباشرة"
+    "liveMap": "الخريطة المباشرة",
+     "driverStatsDescription":"إحصائيات التوفر اللحظي، والطلبات المُسلّمة، ومناوبات العمل",
+     "dashboardDescription":"عرض شامل للسائقين وعمليات التوصيل",
+     "totalTime":"الإجمالي",
+      "lastShift":"إنهاء",
+      "firstShift":"بدء",
+      "deliveredMonth":"الشهر"
   },
 
   "terms": {
@@ -110,6 +120,8 @@
     "orders": "الطلبات",
     "shifts": "المناوبات",
     "stats": "الإحصائيات",
+     "liveLocation": "الموقع المباشر",
+    "driverDetails": "تفاصيل السائق",
 
     "activeOrderFailed": "تعذر تحميل الطلبات",
     "startShiftFirst": "ابدأ المناوبة أولاً",
@@ -230,6 +242,10 @@
     "password": "كلمة المرور الجديدة"
   },
 
+  "sidebar": {
+    "operations": "لوحة العمليات"
+  },
+
   "auth": {
     "logout": "تسجيل الخروج",
     "logoutFailed": "تعذر تسجيل الخروج",
@@ -312,5 +328,36 @@
 
     "loading": "جارٍ تحميل المواقع...",
     "unavailable": "الموقع غير متاح"
+  },
+  
+  "detailsOrder": {
+    "orders": "الطلبات",
+    "description": "راقب عمليات التوصيل النشطة واستعرض سجل الطلبات.",
+    "cancelledOnPage": "الملغاة في الصفحة",
+    "deliveredOnPage": "المسلّمة في الصفحة",
+    "activeOnPage": "النشطة في الصفحة",
+    "total": "إجمالي السجل",
+    "active": "الطلبات النشطة",
+    "refresh": "تحديث",
+    "filters": "الفلاتر",
+    "search": "بحث",
+    "driver": "السائق",
+    "status": "الحالة",
+    "from": "من",
+    "to": "إلى",
+    "results": "إجمالي النتائج",
+    "actions": "الإجراءات",
+    "duration": "المدة",
+    "delivery": "التوصيل",
+    "pickup": "الاستلام",
+    "order": "الطلب",
+    "all": "الكل",
+    "activeDrop": "نشط",
+    "delivered": "تم التسليم",
+    "cancelled": "ملغى",
+    "allDrivers": "جميع السائقين",
+    "activeDeliveries": "عمليات التوصيل النشطة",
+  "currentlyActive": "الطلبات التي يتم توصيلها حالياً"
   }
+
 }
