@@ -5,11 +5,14 @@ import {
   MapPinned,
   Users,
   LogOut,
+  ShoppingBag,
 } from "lucide-react";
 
 import {
   useNavigate,
 } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
 
 import {
   useAuth,
@@ -21,30 +24,36 @@ type SidebarItem = {
   path: string;
 };
 
-const items: SidebarItem[] = [
+
+
+export function DashboardSidebar() {
+    const { t } = useTranslation();
+
+
+    const items: SidebarItem[] = [
   {
-    label: "Home",
+    label: t("driver.home"),
     icon: <Home size={18} />,
     path: "/dashboard",
   },
   {
-    label: "Stats",
+    label: t("driver.stats"),
     icon: <BarChart3 size={18} />,
     path: "/dashboard/stats",
   },
   {
-    label: "Live Location",
+    label: t("driver.liveLocation"),
     icon: <MapPinned size={18} />,
     path: "/dashboard/live-location",
   },
   {
-    label: "Driver Details",
+    label: t("driver.driverDetails"),
     icon: <Users size={18} />,
     path: "/dashboard/drivers",
   },
    {
-    label: "Orders",
-    icon: <Users size={18} />,
+    label: t("driver.orders"),
+    icon: <ShoppingBag size={18} />,
     path: "/dashboard/orders",
   },
   // {
@@ -53,10 +62,9 @@ const items: SidebarItem[] = [
   //   path: "/dashboard/filter",
   // },
 ];
-
-export function DashboardSidebar() {
   const navigate =
     useNavigate();
+
 
   const {
     logout,
@@ -87,7 +95,8 @@ export function DashboardSidebar() {
           </div>
 
           <div className="text-[10px] text-white/50">
-            Operations Dashboard
+          {t("sidebar.operations", "Operations Dashboard")}
+            
           </div>
         </div>
       </div>
@@ -133,8 +142,8 @@ export function DashboardSidebar() {
           className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/70 transition hover:bg-white/10 hover:text-white"
         >
           <LogOut size={18} />
-
-          Logout
+  {t("auth.logout", "Logout")}
+          
         </button>
       </div>
     </aside>
