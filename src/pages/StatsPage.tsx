@@ -1541,30 +1541,30 @@ function formatHours(
   );
 }
 
-function formatSeconds(
-  totalSeconds: number,
-) {
-  const safe =
-    Math.max(
-      0,
-      Math.floor(
-        totalSeconds || 0,
-      ),
-    );
+// function formatSeconds(
+//   totalSeconds: number,
+// ) {
+//   const safe =
+//     Math.max(
+//       0,
+//       Math.floor(
+//         totalSeconds || 0,
+//       ),
+//     );
 
-  const hours =
-    Math.floor(
-      safe / 3600,
-    );
+//   const hours =
+//     Math.floor(
+//       safe / 3600,
+//     );
 
-  const minutes =
-    Math.floor(
-      (safe % 3600) /
-        60,
-    );
+//   const minutes =
+//     Math.floor(
+//       (safe % 3600) /
+//         60,
+//     );
 
-  return `${hours}h ${minutes}m`;
-}
+//   return `${hours}h ${minutes}m`;
+// }
 
 function getTodayDate() {
   return formatDateInput(
