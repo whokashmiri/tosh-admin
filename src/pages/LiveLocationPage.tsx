@@ -7,11 +7,16 @@ import {
   useState,
 } from "react";
 
-import MapLibreMap, {
+import L from "leaflet";
+
+import {
+  MapContainer,
+  TileLayer,
   Marker,
-  NavigationControl,
-  type MapRef,
-} from "react-map-gl/maplibre";
+  useMap,
+} from "react-leaflet";
+
+import "leaflet/dist/leaflet.css";
 import { DriverOrderHistory } from
   "../components/drivers/DriverOrderHistory";
 
@@ -51,14 +56,130 @@ import type {
   DriverLocation,
 } from "../types/location";
 
-const MAP_STYLE =
-  "https://tiles.openfreemap.org/styles/bright";
 
 const DEFAULT_CENTER = {
   longitude: 46.6753,
   latitude: 24.7136,
   zoom: 10,
 };
+
+
+function createDriverIcon(
+  item: LocationWithDriver,
+  selected: boolean
+) {
+  const active = item.isWorking && item.fresh;
+
+  const name =
+    item.driver?.shortName ||
+    item.driver?.name ||
+    "Driver";
+
+  const phone = item.driver?.phone || "-";
+
+  const vehicle =
+    item.driver?.vehicleType || "walking";
+
+  const picture = item.driver?.profilePicture?.url;
+
+  // Only allow HTTP(S) profile image URLs
+  const safePicture =
+    picture && /^https?:\/\//i.test(picture) ? picture : null;
+
+  const avatar = safePicture
+    ? `<img
+         src="${escapeHtml(safePicture)}"
+         alt="${escapeHtml(name)}"
+         class="h-full w-full object-cover"
+       />`
+    : `<div class="flex h-full w-full items-center justify-center bg-[#07393C] text-white">
+         👤
+       </div>`;
+
+  return L.divIcon({
+    className: "border-0 bg-transparent",
+
+    html: `
+      <div class="flex w-45 flex-col items-center">
+
+        <div class="
+          box-border flex w-45 items-center gap-2.25
+          rounded-xl border-2 bg-white p-2
+          shadow-[0_4px_12px_rgba(0,0,0,0.18)]
+          ${selected ? "border-[#07393C] shadow-[0_4px_16px_rgba(7,57,60,0.25)]" : "border-[#D6DEDE]"}
+        ">
+
+          <div class="
+            h-9.5 w-9.5 shrink-0 overflow-hidden
+            rounded-full border-2
+            ${active ? "border-emerald-500" : "border-slate-400"}
+          ">
+            ${avatar}
+          </div>
+
+          <div class="min-w-0 flex-1">
+
+            <div class="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-black text-[#07393C]">
+              ${escapeHtml(name)}
+            </div>
+
+            <div class="overflow-hidden text-ellipsis whitespace-nowrap text-[9px] text-[#667577]">
+              ${escapeHtml(phone)}
+            </div>
+
+            <div class="overflow-hidden text-ellipsis whitespace-nowrap text-[9px] text-[#667577]">
+              ${escapeHtml(vehicle)}
+            </div>
+
+          </div>
+        </div>
+
+        <div class="
+          h-0 w-0
+          border-x-[6px] border-x-transparent
+          border-t-8 border-t-white
+        "></div>
+
+      </div>
+    `,
+
+    iconSize: [180, 76],
+    iconAnchor: [90, 76],
+  });
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;",
+  })[char] ?? char);
+}
+
+
+
+function MapInstance({
+  mapRef,
+  onReady,
+}: {
+  mapRef: React.MutableRefObject<L.Map | null>;
+  onReady: () => void;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    mapRef.current = map;
+    onReady();
+
+    return () => {
+      mapRef.current = null;
+    };
+  }, [map, mapRef, onReady]);
+
+  return null;
+}
 
 const LOCATION_FRESH_MS = 2 * 60 * 1000;
 
@@ -193,8 +314,11 @@ function mergeLocations(
 
 export default function LiveLocationPage() {
   const { t } = useTranslation();
+  const handleMapReady = useCallback(() => {
+  setMapReady(true);
+}, []);
 
-  const mapRef = useRef<MapRef | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
   const historySectionRef = useRef<HTMLElement | null>(null);
   const initialFitDone = useRef(false);
   const loadRequestRef = useRef(0);
@@ -225,7 +349,7 @@ export default function LiveLocationPage() {
 
   const [now, setNow] = useState(Date.now());
 
-  const [viewState, setViewState] = useState(DEFAULT_CENTER);
+  // const [viewState, setViewState] = useState(DEFAULT_CENTER);
 
   const loadData = useCallback(async (background = false) => {
     if (background && refreshInFlightRef.current) return;
@@ -541,55 +665,41 @@ export default function LiveLocationPage() {
     ) ?? null;
   }, [mappedLocations, selectedDriverId]);
 
-  const fitAllDrivers = useCallback(() => {
-    const map = mapRef.current;
+const fitAllDrivers = useCallback(() => {
+  const map = mapRef.current;
 
-    if (!map || mappedLocations.length === 0) return;
+  if (!map || mappedLocations.length === 0) return;
 
-    if (mappedLocations.length === 1) {
-      const location = mappedLocations[0].location;
+  if (mappedLocations.length === 1) {
+    const location = mappedLocations[0].location;
 
-      map.flyTo({
-        center: [
-          Number(location.longitude),
-          Number(location.latitude),
-        ],
-        zoom: 14,
-        duration: 600,
-      });
-
-      return;
-    }
-
-    let west = Infinity;
-    let east = -Infinity;
-    let south = Infinity;
-    let north = -Infinity;
-
-    for (const item of mappedLocations) {
-      const longitude = Number(item.location.longitude);
-      const latitude = Number(item.location.latitude);
-
-      west = Math.min(west, longitude);
-      east = Math.max(east, longitude);
-      south = Math.min(south, latitude);
-      north = Math.max(north, latitude);
-    }
-
-    map.fitBounds(
-      [[west, south], [east, north]],
-      {
-        padding: {
-          top: 90,
-          right: 90,
-          bottom: 110,
-          left: 90,
-        },
-        maxZoom: 15,
-        duration: 700,
-      },
+    map.flyTo(
+      [
+        Number(location.latitude),
+        Number(location.longitude),
+      ],
+      14,
+      { duration: 0.6 }
     );
-  }, [mappedLocations]);
+
+    return;
+  }
+
+  const bounds = L.latLngBounds(
+    mappedLocations.map((item) => [
+      Number(item.location.latitude),
+      Number(item.location.longitude),
+    ])
+  );
+
+  map.fitBounds(bounds, {
+    paddingTopLeft: [90, 90],
+    paddingBottomRight: [90, 110],
+    maxZoom: 15,
+    animate: true,
+    duration: 0.7,
+  });
+}, [mappedLocations]);
 
   const mapDriverIds = useMemo(
     () => mappedLocations.map((item) => getDriverId(item.location)).sort().join(","),
@@ -611,22 +721,22 @@ export default function LiveLocationPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, loading, mapDriverIds]);
 
-  function selectDriver(item: LocationWithDriver) {
-    const id = getDriverId(item.location);
-    if (!id) return;
+ function selectDriver(item: LocationWithDriver) {
+  const id = getDriverId(item.location);
 
-    setSelectedDriverId(id);
+  if (!id) return;
 
-    // Use the newest position already merged into state.
-    mapRef.current?.flyTo({
-      center: [
-        Number(item.location.longitude),
-        Number(item.location.latitude),
-      ],
-      zoom: 15,
-      duration: 600,
-    });
-  }
+  setSelectedDriverId(id);
+
+  mapRef.current?.flyTo(
+    [
+      Number(item.location.latitude),
+      Number(item.location.longitude),
+    ],
+    15,
+    { duration: 0.6 }
+  );
+}
 
   const workingCount = mappedLocations.filter(
     (item) => item.isWorking,
@@ -707,73 +817,58 @@ export default function LiveLocationPage() {
           ) : (
             <section className="grid h-[75vh] min-h-125 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm xl:grid-cols-[minmax(0,1fr)_320px]">
               <div className="relative min-h-0">
-                <MapLibreMap
-                  ref={mapRef}
-                  {...viewState}
-                  onMove={(event) => {
-                    setViewState({
-                      longitude: event.viewState.longitude,
-                      latitude: event.viewState.latitude,
-                      zoom: event.viewState.zoom,
-                    });
-                  }}
-                  onLoad={() => setMapReady(true)}
-                  mapStyle={MAP_STYLE}
-                  style={{ width: "100%", height: "100%" }}
-                >
-                  <NavigationControl position="top-left" />
+              
+<MapContainer
+  center={[
+    DEFAULT_CENTER.latitude,
+    DEFAULT_CENTER.longitude,
+  ]}
+  zoom={DEFAULT_CENTER.zoom}
+  scrollWheelZoom
+  zoomControl
+  style={{
+    width: "100%",
+    height: "100%",
+  }}
+>
+  <MapInstance
+    mapRef={mapRef}
+    onReady={handleMapReady}
+  />
 
-                  {filteredLocations.map((item) => {
-                    const id = getDriverId(item.location);
-                    if (!id) return null;
+  <TileLayer
+    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    maxZoom={19}
+  />
 
-                    const active = item.isWorking && item.fresh;
-                    const selectedMarker = selectedDriverId === id;
+  {filteredLocations.map((item) => {
+    const id = getDriverId(item.location);
 
-                    return (
-                      <Marker
-                        key={id}
-                        longitude={Number(item.location.longitude)}
-                        latitude={Number(item.location.latitude)}
-                        anchor="bottom"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => selectDriver(item)}
-                          className="flex flex-col items-center"
-                        >
-                          <div
-                            className={`flex items-center gap-2 rounded-xl border-2 bg-white p-2 shadow-lg ${
-                              selectedMarker
-                                ? "border-[#07393C]"
-                                : "border-[#D6DEDE]"
-                            } ${!active ? "opacity-70" : ""}`}
-                          >
-                            <DriverAvatar
-                              driver={item.driver}
-                              active={active}
-                            />
+    if (!id) return null;
 
-                            <div className="max-w-32 text-start">
-                              <p className="truncate text-[11px] font-black text-[#07393C]">
-                                {item.driver?.shortName ||
-                                  item.driver?.name ||
-                                  "Driver"}
-                              </p>
-                              <p className="truncate text-[9px] text-[#667577]">
-                                {item.driver?.phone || "-"}
-                              </p>
-                              <VehicleInfo
-                                vehicleType={item.driver?.vehicleType}
-                              />
-                            </div>
-                          </div>
-                          <div className="h-0 w-0 border-x-6 border-t-8 border-x-transparent border-t-white" />
-                        </button>
-                      </Marker>
-                    );
-                  })}
-                </MapLibreMap>
+    return (
+    
+<Marker
+  key={id}
+  position={[
+    Number(item.location.latitude),
+    Number(item.location.longitude),
+  ]}
+  icon={createDriverIcon(
+    item,
+    selectedDriverId === id
+  )}
+  eventHandlers={{
+    click: () => selectDriver(item),
+  }}
+>
+</Marker>
+
+    );
+  })}
+</MapContainer>
+
 
                 <div className="absolute inset-e-3 top-3 z-10">
                   <button
