@@ -21,8 +21,8 @@ import { DriverOrderHistory } from
   "../components/drivers/DriverOrderHistory";
 
 import {
-  Bike,
-  Car,
+  // Bike,
+  // Car,
   LocateFixed,
   MapPin,
   PersonStanding,
@@ -1101,25 +1101,25 @@ function DriverAvatar({
   );
 }
 
-function VehicleInfo({
-  vehicleType,
-}: {
-  vehicleType?: "car" | "bike" | null;
-}) {
-  const Icon =
-    vehicleType === "car"
-      ? Car
-      : vehicleType === "bike"
-        ? Bike
-        : PersonStanding;
+// function VehicleInfo({
+//   vehicleType,
+// }: {
+//   vehicleType?: "car" | "bike" | null;
+// }) {
+//   const Icon =
+//     vehicleType === "car"
+//       ? Car
+//       : vehicleType === "bike"
+//         ? Bike
+//         : PersonStanding;
 
-  return (
-    <div className="mt-1 flex items-center gap-1 text-[9px] text-[#667577]">
-      <Icon size={12} />
-      <span className="capitalize">{vehicleType || "walking"}</span>
-    </div>
-  );
-}
+//   return (
+//     <div className="mt-1 flex items-center gap-1 text-[9px] text-[#667577]">
+//       <Icon size={12} />
+//       <span className="capitalize">{vehicleType || "walking"}</span>
+//     </div>
+//   );
+// }
 
 function LocationStat({
   title,
