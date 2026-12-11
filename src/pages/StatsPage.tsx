@@ -14,6 +14,7 @@ import {
   Car,
   CheckCircle2,
   Clock3,
+  Download,
   Package,
   RefreshCw,
   RotateCcw,
@@ -42,6 +43,10 @@ import {
 import {
   DashboardSidebar,
 } from "../components/dashboard/DashboardSidebar";
+
+import {
+  StatsExportModal,
+} from "../components/stats/StatsExportModal";
 
 import type {
   PeriodStats,
@@ -118,6 +123,11 @@ export default function StatsPage() {
   const [
     refreshing,
     setRefreshing,
+  ] = useState(false);
+
+  const [
+    exportOpen,
+    setExportOpen,
   ] = useState(false);
 
   const [
@@ -594,12 +604,24 @@ function OrderDistribution({
 
               <section className="mb-6 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-[#EDF0F0] p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
+                  <div className="flex items-center gap-3">
                     <h2 className="text-sm font-black text-[#07393C]">
                       {t("statsPage.performance", " Team Performance")}
-                      
+
                     </h2>
 
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExportOpen(true)
+                      }
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CAD4D4] bg-white px-3 text-[11px] font-black text-[#07393C] transition hover:bg-[#F0EDEE]"
+                    >
+                      <Download
+                        size={14}
+                      />
+                      {t("statsExport.button", "Export")}
+                    </button>
                   </div>
 
                   <PeriodSelector
@@ -947,6 +969,15 @@ function OrderDistribution({
               </section>
             </>
           ) : null}
+
+          {exportOpen && (
+            <StatsExportModal
+              drivers={drivers}
+              onClose={() =>
+                setExportOpen(false)
+              }
+            />
+          )}
         </main>
       </div>
     </div>
