@@ -1,10 +1,5 @@
-export type DriverWorkStatus =
-  | "working"
-  | "not_started";
-
-export type VehicleType =
-  | "car"
-  | "bike";
+export type DriverWorkStatus = "working" | "not_started";
+export type VehicleType = "car" | "bike";
 
 export interface DriverProfilePicture {
   url: string | null;
@@ -16,7 +11,6 @@ export interface DriverAccommodationLocation {
   coordinates: [number, number];
 }
 
-
 export interface DriverAccommodation {
   address?: string | null;
   location?: DriverAccommodationLocation | null;
@@ -24,38 +18,21 @@ export interface DriverAccommodation {
 export interface Driver {
   id?: string;
   _id?: string;
-
   iqamaId: string;
-
   name: string;
-
   shortName?: string | null;
-
   phone?: string | null;
-
   profilePicture?: DriverProfilePicture | null;
-
   vehicleType?: VehicleType | null;
-
-
   vehiclePlateNumber?: string | null;
-
   accommodation?: DriverAccommodation | null;
-
   role: "driver";
-
   isActive: boolean;
-
   supervisor?: string | null;
-
   canDeliverOrders?: boolean;
-
   lastLoginAt?: string | null;
-
   workStatus?: DriverWorkStatus;
-
   createdAt?: string;
-
   updatedAt?: string;
 }
 
@@ -66,11 +43,8 @@ export interface CreateDriverPayload {
   password: string;
   phone?: string;
   vehicleType: VehicleType;
-
   vehiclePlateNumber?: string | null;
-
   accommodation?: DriverAccommodation | null;
-
   profilePictureFile?: File | null;
 }
 
@@ -81,38 +55,27 @@ export interface UpdateDriverPayload {
   phone?: string | null;
   password?: string;
   vehicleType?: VehicleType | null;
-
   vehiclePlateNumber?: string | null;
-
- 
   accommodation?: DriverAccommodation | null;
-
   profilePictureFile?: File | null;
 }
 
 export interface CreateDriverResponse {
   success: boolean;
-
   message: string;
-
   driver: Driver;
 }
 
 export interface DriversResponse {
   success: boolean;
-
   count: number;
-
   workingCount?: number;
-
   notWorkingCount?: number;
-
   drivers: Driver[];
 }
 
 export interface DriverResponse {
   success: boolean;
-
   driver: Driver;
 }
 
@@ -122,8 +85,6 @@ export interface UpdateDriverStatusPayload {
 
 export interface UpdateDriverStatusResponse {
   success: boolean;
-
   message: string;
-
   driver: Driver;
 }

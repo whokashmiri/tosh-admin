@@ -1,8 +1,4 @@
-
-export type OrderImageType =
-  | "pickup"
-  | "delivery"
-  | "cancellation";
+export type OrderImageType = "pickup" | "delivery" | "cancellation";
 
 export async function compressOrderImage(
   uri: string,

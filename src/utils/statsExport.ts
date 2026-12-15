@@ -1,19 +1,29 @@
 import type { StatsPeriod } from "../types/stats";
 import type { VehicleType } from "../types/driver";
+import type {
+  ExportOrder,
+  OrderCancellationReason,
+  OrderStatus,
+} from "../types/order";
 
 /* =========================================================
    TYPES
 ========================================================= */
 
-export type ExportFormat = "image" | "excel";
+/** image / excel = performance report; orders = detailed order list. */
+export type ExportFormat = "image" | "excel" | "orders";
+
+/** Preset periods plus a supervisor-picked date range. */
+export type ExportPeriod = StatsPeriod | "custom";
+
+/** Inclusive date range, both ends as YYYY-MM-DD (Riyadh). */
+export interface DateRange {
+  from: string;
+  to: string;
+}
 
 export type ReportLang = "ar" | "en";
-
-export type RowStatus =
-  | "superior"
-  | "met"
-  | "low"
-  | "absent";
+export type RowStatus = "superior" | "met" | "low" | "absent";
 
 export interface ReportDriverInput {
   name: string;
@@ -32,10 +42,12 @@ export interface ReportRow {
 
 export interface ReportData {
   lang: ReportLang;
-  period: StatsPeriod;
+  period: ExportPeriod;
   bikeTarget: number;
   carTarget: number;
   dateLabel: string;
+  singleDay: boolean;
+  fileTag: string;
   rows: ReportRow[];
 }
 
@@ -71,7 +83,10 @@ const COLORS = {
     met: { bg: "#00FF00", status: "#2F6B1F", achieved: "#2F6B1F" },
     low: { bg: "#FF9900", status: "#4A3000", achieved: "#7A3E00" },
     absent: { bg: "#FF0000", status: "#5C0000", achieved: "#5C0000" },
-  } satisfies Record<RowStatus, { bg: string; status: string; achieved: string }>,
+  } satisfies Record<
+    RowStatus,
+    { bg: string; status: string; achieved: string }
+  >,
 };
 
 const TEXT = {
@@ -80,13 +95,21 @@ const TEXT = {
       today: "تقرير الأداء اليومي للمناديب",
       week: "تقرير الأداء الأسبوعي للمناديب",
       month: "تقرير الأداء الشهري للمناديب",
+      custom: "تقرير أداء المناديب",
     },
     bikeTarget: "تارقت الدباب",
     carTarget: "تارقت السيارة",
     orders: "طلب",
     date: "التاريخ",
     perDay: "يومياً",
-    headers: ["#", "اسم المندوب", "المركبة", "التارقت", "المنجز", "التقييم والحالة"],
+    headers: [
+      "#",
+      "اسم المندوب",
+      "المركبة",
+      "التارقت",
+      "المنجز",
+      "التقييم والحالة",
+    ],
     bike: "دباب",
     car: "سيارة",
     superior: "أداء متفوق",
@@ -100,13 +123,21 @@ const TEXT = {
       today: "Daily Driver Performance Report",
       week: "Weekly Driver Performance Report",
       month: "Monthly Driver Performance Report",
+      custom: "Driver Performance Report",
     },
     bikeTarget: "Bike Target",
     carTarget: "Car Target",
     orders: "orders",
     date: "Date",
     perDay: "per day",
-    headers: ["#", "Driver Name", "Vehicle", "Target", "Achieved", "Evaluation & Status"],
+    headers: [
+      "#",
+      "Driver Name",
+      "Vehicle",
+      "Target",
+      "Achieved",
+      "Evaluation & Status",
+    ],
     bike: "Bike",
     car: "Car",
     superior: "Outstanding",
@@ -181,6 +212,47 @@ function getRiyadhToday(): SimpleDate {
   return { year: get("year"), month: get("month"), day: get("day") };
 }
 
+export function getRiyadhTodayISO() {
+  return formatFileDate(getRiyadhToday());
+}
+
+export function getRiyadhMonthStartISO() {
+  return formatFileDate({ ...getRiyadhToday(), day: 1 });
+}
+
+function parseISODate(value: string): SimpleDate | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) return null;
+
+  const date = {
+    year: Number(match[1]),
+    month: Number(match[2]),
+    day: Number(match[3]),
+  };
+
+  const roundTrip = fromUtcDate(toUtcDate(date));
+
+  return roundTrip.year === date.year &&
+    roundTrip.month === date.month &&
+    roundTrip.day === date.day
+    ? date
+    : null;
+}
+
+export type DateRangeError = "invalid" | "reversed" | "future";
+
+export function validateRange(range: DateRange): DateRangeError | null {
+  const from = parseISODate(range.from);
+  const to = parseISODate(range.to);
+
+  if (!from || !to) return "invalid";
+  if (toUtcDate(to) < toUtcDate(from)) return "reversed";
+  if (toUtcDate(to) > toUtcDate(getRiyadhToday())) return "future";
+
+  return null;
+}
+
 function toUtcDate(date: SimpleDate) {
   return new Date(Date.UTC(date.year, date.month - 1, date.day));
 }
@@ -207,12 +279,23 @@ function formatFileDate(date: SimpleDate) {
   return `${date.year}-${mm}-${dd}`;
 }
 
-/**
- * Period start (backend uses luxon: ISO week
- * starting Monday, calendar month) and the number
- * of days elapsed so far, today included.
- */
-function getPeriodInfo(period: StatsPeriod) {
+function getPeriodInfo(period: ExportPeriod, range?: DateRange) {
+  if (period === "custom") {
+    const start = range ? parseISODate(range.from) : null;
+    const end = range ? parseISODate(range.to) : null;
+
+    if (!start || !end) {
+      throw new Error("Invalid date range");
+    }
+
+    const days =
+      Math.round(
+        (toUtcDate(end).getTime() - toUtcDate(start).getTime()) / 86_400_000,
+      ) + 1;
+
+    return { start, end, days };
+  }
+
   const today = getRiyadhToday();
   const todayUtc = toUtcDate(today);
 
@@ -231,11 +314,19 @@ function getPeriodInfo(period: StatsPeriod) {
   }
 
   const days =
-    Math.round(
-      (todayUtc.getTime() - toUtcDate(start).getTime()) / 86_400_000,
-    ) + 1;
+    Math.round((todayUtc.getTime() - toUtcDate(start).getTime()) / 86_400_000) +
+    1;
 
-  return { today, start, days };
+  return { start, end: today, days };
+}
+
+export function getPeriodDateRange(
+  period: ExportPeriod,
+  range?: DateRange,
+): DateRange {
+  const { start, end } = getPeriodInfo(period, range);
+
+  return { from: formatFileDate(start), to: formatFileDate(end) };
 }
 
 /* =========================================================
@@ -254,20 +345,20 @@ export function buildReport({
   period,
   targets,
   lang,
+  range,
 }: {
   drivers: ReportDriverInput[];
-  period: StatsPeriod;
+  period: ExportPeriod;
   targets: DailyTargets;
   lang: ReportLang;
+  /** Required when period is "custom". */
+  range?: DateRange;
 }): ReportData {
-  const { today, start, days } = getPeriodInfo(period);
+  const { start, end, days } = getPeriodInfo(period, range);
 
   const rows: ReportRow[] = drivers.map((driver) => {
     const vehicleType = driver.vehicleType ?? null;
-
-    const dailyTarget =
-      vehicleType === "bike" ? targets.bike : targets.car;
-
+    const dailyTarget = vehicleType === "bike" ? targets.bike : targets.car;
     const target = dailyTarget * days;
     const achieved = Math.max(0, driver.delivered || 0);
     const diff = achieved - target;
@@ -302,10 +393,16 @@ export function buildReport({
       a.name.localeCompare(b.name, lang),
   );
 
-  const dateLabel =
-    period === "today"
-      ? formatDate(today)
-      : `${formatDate(start)}  —  ${formatDate(today)}`;
+  const singleDay = days === 1 && period !== "week" && period !== "month";
+
+  const dateLabel = singleDay
+    ? formatDate(end)
+    : `${formatDate(start)}  —  ${formatDate(end)}`;
+
+  const fileTag =
+    period === "custom" && !singleDay
+      ? `${formatFileDate(start)}_to_${formatFileDate(end)}`
+      : formatFileDate(end);
 
   return {
     lang,
@@ -313,6 +410,8 @@ export function buildReport({
     bikeTarget: targets.bike,
     carTarget: targets.car,
     dateLabel,
+    singleDay,
+    fileTag,
     rows,
   };
 }
@@ -321,8 +420,8 @@ export function buildReport({
    LABELS
 ========================================================= */
 
-function getVehicleLabel(data: ReportData, vehicleType: VehicleType | null) {
-  const text = TEXT[data.lang];
+function getVehicleLabel(lang: ReportLang, vehicleType: VehicleType | null) {
+  const text = TEXT[lang];
 
   if (vehicleType === "bike") return text.bike;
   if (vehicleType === "car") return text.car;
@@ -352,7 +451,7 @@ function getStatusLabel(
 
 function getInfoCells(data: ReportData) {
   const text = TEXT[data.lang];
-  const suffix = data.period === "today" ? "" : ` ${text.perDay}`;
+  const suffix = data.singleDay ? "" : ` ${text.perDay}`;
 
   // Logical order: start -> end (right -> left in Arabic).
   return [
@@ -363,9 +462,7 @@ function getInfoCells(data: ReportData) {
 }
 
 function getFileName(data: ReportData, extension: string) {
-  const { today } = getPeriodInfo(data.period);
-
-  return `performance-report-${data.period}-${formatFileDate(today)}.${extension}`;
+  return `performance-report-${data.period}-${data.fileTag}.${extension}`;
 }
 
 /* =========================================================
@@ -545,9 +642,18 @@ export async function exportReportImage(data: ReportData) {
     }[] = [
       { value: String(rowIndex + 1), size: 15, color: COLORS.rowText },
       { value: row.name, size: 19, weight: "bold", color: COLORS.rowText },
-      { value: getVehicleLabel(data, row.vehicleType), size: 15, color: COLORS.rowText },
+      {
+        value: getVehicleLabel(data.lang, row.vehicleType),
+        size: 15,
+        color: COLORS.rowText,
+      },
       { value: String(row.target), size: 16, color: COLORS.rowText },
-      { value: String(row.achieved), size: 16, weight: "bold", color: palette.achieved },
+      {
+        value: String(row.achieved),
+        size: 16,
+        weight: "bold",
+        color: palette.achieved,
+      },
       {
         value: getStatusLabel(data, row, { icon: true, isolate: true }),
         size: 15,
@@ -602,7 +708,6 @@ export async function exportReportExcel(data: ReportData) {
 
   const rtl = data.lang === "ar";
   const text = TEXT[data.lang];
-
   const workbook = new ExcelJS.Workbook();
 
   workbook.created = new Date();
@@ -651,7 +756,12 @@ export async function exportReportExcel(data: ReportData) {
   const title = sheet.getCell("A1");
 
   title.value = text.title[data.period];
-  title.font = { name: "Tahoma", size: 16, bold: true, color: { argb: argb(COLORS.titleText) } };
+  title.font = {
+    name: "Tahoma",
+    size: 16,
+    bold: true,
+    color: { argb: argb(COLORS.titleText) },
+  };
   title.fill = fill(COLORS.titleBg);
   title.alignment = center;
   sheet.getRow(1).height = 34;
@@ -672,7 +782,12 @@ export async function exportReportExcel(data: ReportData) {
     const cell = sheet.getCell(from);
 
     cell.value = value;
-    cell.font = { name: "Tahoma", size: 11, bold: true, color: { argb: argb(COLORS.infoText) } };
+    cell.font = {
+      name: "Tahoma",
+      size: 11,
+      bold: true,
+      color: { argb: argb(COLORS.infoText) },
+    };
     cell.fill = fill(COLORS.infoBg);
     cell.alignment = center;
     cell.border = border;
@@ -688,7 +803,12 @@ export async function exportReportExcel(data: ReportData) {
   header.height = 26;
 
   header.eachCell((cell) => {
-    cell.font = { name: "Tahoma", size: 12, bold: true, color: { argb: argb(COLORS.headerText) } };
+    cell.font = {
+      name: "Tahoma",
+      size: 12,
+      bold: true,
+      color: { argb: argb(COLORS.headerText) },
+    };
     cell.fill = fill(COLORS.headerBg);
     cell.alignment = center;
     cell.border = border;
@@ -701,7 +821,7 @@ export async function exportReportExcel(data: ReportData) {
     const excelRow = sheet.addRow([
       index + 1,
       row.name,
-      getVehicleLabel(data, row.vehicleType),
+      getVehicleLabel(data.lang, row.vehicleType),
       row.target,
       row.achieved,
       getStatusLabel(data, row, { icon: true, isolate: false }),
@@ -723,7 +843,11 @@ export async function exportReportExcel(data: ReportData) {
         bold: isName || isAchieved || isStatus,
         color: {
           argb: argb(
-            isStatus ? palette.status : isAchieved ? palette.achieved : COLORS.rowText,
+            isStatus
+              ? palette.status
+              : isAchieved
+                ? palette.achieved
+                : COLORS.rowText,
           ),
         },
       };
@@ -737,5 +861,344 @@ export async function exportReportExcel(data: ReportData) {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
     getFileName(data, "xlsx"),
+  );
+}
+
+/* =========================================================
+   DETAILED ORDERS EXCEL
+========================================================= */
+
+const ORDERS_TEXT = {
+  ar: {
+    title: "تقرير الطلبات التفصيلي",
+    sheet: "الطلبات",
+    date: "التاريخ",
+    total: "إجمالي الطلبات",
+    truncated: "تم عرض أول {count} طلب فقط",
+    headers: [
+      "#",
+      "رقم الطلب",
+      "اسم المندوب",
+      "المركبة",
+      "الحالة",
+      "وقت الاستلام",
+      "وقت التوصيل",
+      "مدة التوصيل",
+      "صورة الاستلام",
+      "صورة التوصيل",
+      "سبب الإلغاء",
+      "ملاحظات الإلغاء",
+      "صور الإلغاء",
+    ],
+    status: {
+      picked_up: "قيد التوصيل",
+      delivered: "تم التوصيل",
+      cancelled: "ملغي",
+    } satisfies Record<OrderStatus, string>,
+    reason: {
+      customer_unavailable: "العميل غير متاح",
+      wrong_address: "عنوان خاطئ",
+      vehicle_issue: "مشكلة في المركبة",
+      order_issue: "مشكلة في الطلب",
+      emergency: "طارئ",
+      other: "أخرى",
+    } satisfies Record<OrderCancellationReason, string>,
+  },
+  en: {
+    title: "Detailed Orders Report",
+    sheet: "Orders",
+    date: "Date",
+    total: "Total orders",
+    truncated: "Only the first {count} orders are shown",
+    headers: [
+      "#",
+      "Order ID",
+      "Driver Name",
+      "Vehicle",
+      "Status",
+      "Pickup Time",
+      "Delivery Time",
+      "Pickup → Delivery",
+      "Pickup Photo",
+      "Delivery Photo",
+      "Cancellation Reason",
+      "Cancellation Notes",
+      "Cancellation Photos",
+    ],
+    status: {
+      picked_up: "In delivery",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+    } satisfies Record<OrderStatus, string>,
+    reason: {
+      customer_unavailable: "Customer unavailable",
+      wrong_address: "Wrong address",
+      vehicle_issue: "Vehicle issue",
+      order_issue: "Order issue",
+      emergency: "Emergency",
+      other: "Other",
+    } satisfies Record<OrderCancellationReason, string>,
+  },
+} as const;
+
+const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
+  delivered: "#C6EFCE",
+  picked_up: "#FFEB9C",
+  cancelled: "#FFC7CE",
+};
+
+const riyadhPartsFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function toExcelRiyadhDate(value: string | null | undefined) {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  const parts = riyadhPartsFormatter.formatToParts(date);
+  const get = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return new Date(
+    Date.UTC(
+      get("year"),
+      get("month") - 1,
+      get("day"),
+      get("hour"),
+      get("minute"),
+      get("second"),
+    ),
+  );
+}
+
+/** Real seconds from pickup to delivery (ignores the midnight cap). */
+function getOrderDurationSeconds(order: ExportOrder) {
+  const delivered = order.actualDeliveryTime ?? order.deliveryTime;
+
+  if (delivered && order.pickupTime) {
+    const seconds = Math.floor(
+      (new Date(delivered).getTime() - new Date(order.pickupTime).getTime()) /
+        1000,
+    );
+    if (Number.isFinite(seconds) && seconds >= 0) return seconds;
+  }
+  return order.durationSeconds ?? null;
+}
+
+export async function exportOrdersExcel({
+  orders,
+  lang,
+  period,
+  range,
+  truncated,
+}: {
+  orders: ExportOrder[];
+  lang: ReportLang;
+  period: ExportPeriod;
+  range?: DateRange;
+  truncated?: boolean;
+}) {
+  const { default: ExcelJS } = await import("exceljs");
+
+  const rtl = lang === "ar";
+  const text = ORDERS_TEXT[lang];
+  const { start, end } = getPeriodInfo(period, range);
+  const singleDay = formatFileDate(start) === formatFileDate(end);
+  const workbook = new ExcelJS.Workbook();
+
+  workbook.created = new Date();
+
+  const sheet = workbook.addWorksheet(text.sheet, {
+    views: [{ rightToLeft: rtl, state: "frozen", ySplit: 3 }],
+    pageSetup: {
+      orientation: "landscape",
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+    },
+  });
+
+  sheet.columns = [
+    { width: 6 },
+    { width: 11 },
+    { width: 28 },
+    { width: 10 },
+    { width: 13 },
+    { width: 19 },
+    { width: 19 },
+    { width: 14 },
+    { width: 42 },
+    { width: 42 },
+    { width: 20 },
+    { width: 28 },
+    { width: 42 },
+  ];
+
+  const columnCount = text.headers.length;
+  const lastColumn = String.fromCharCode(64 + columnCount);
+
+  const border = {
+    top: { style: "thin" as const, color: { argb: argb(COLORS.grid) } },
+    left: { style: "thin" as const, color: { argb: argb(COLORS.grid) } },
+    bottom: { style: "thin" as const, color: { argb: argb(COLORS.grid) } },
+    right: { style: "thin" as const, color: { argb: argb(COLORS.grid) } },
+  };
+
+  const fill = (hex: string) => ({
+    type: "pattern" as const,
+    pattern: "solid" as const,
+    fgColor: { argb: argb(hex) },
+  });
+
+  const alignment = (horizontal: "center" | "left" | "right" = "center") => ({
+    vertical: "middle" as const,
+    horizontal,
+    readingOrder: rtl ? ("rtl" as const) : ("ltr" as const),
+  });
+
+  // Title
+  sheet.mergeCells(`A1:${lastColumn}1`);
+
+  const title = sheet.getCell("A1");
+
+  title.value = text.title;
+  title.font = {
+    name: "Tahoma",
+    size: 16,
+    bold: true,
+    color: { argb: argb(COLORS.titleText) },
+  };
+  title.fill = fill(COLORS.titleBg);
+  title.alignment = alignment();
+  sheet.getRow(1).height = 32;
+
+  // Info row
+  const dateLabel = singleDay
+    ? formatDate(end)
+    : `${formatDate(start)}  —  ${formatDate(end)}`;
+
+  const info = [
+    `${text.date}: ${dateLabel}`,
+    `${text.total}: ${orders.length}`,
+    truncated ? text.truncated.replace("{count}", String(orders.length)) : "",
+  ]
+    .filter(Boolean)
+    .join("     |     ");
+
+  sheet.mergeCells(`A2:${lastColumn}2`);
+
+  const infoCell = sheet.getCell("A2");
+
+  infoCell.value = info;
+  infoCell.font = {
+    name: "Tahoma",
+    size: 11,
+    bold: true,
+    color: { argb: argb(COLORS.infoText) },
+  };
+  infoCell.fill = fill(COLORS.infoBg);
+  infoCell.alignment = alignment();
+  sheet.getRow(2).height = 22;
+
+  // Header
+  const header = sheet.getRow(3);
+
+  header.values = [...text.headers];
+  header.height = 26;
+
+  header.eachCell((cell) => {
+    cell.font = {
+      name: "Tahoma",
+      size: 11,
+      bold: true,
+      color: { argb: argb(COLORS.headerText) },
+    };
+    cell.fill = fill(COLORS.headerBg);
+    cell.alignment = alignment();
+    cell.border = border;
+  });
+
+  const link = (url: string | null | undefined) =>
+    url ? { text: url, hyperlink: url } : "";
+
+  // Rows
+  orders.forEach((order, index) => {
+    const rider = typeof order.rider === "object" ? order.rider : null;
+    const duration = getOrderDurationSeconds(order);
+    const cancellationUrls = (order.cancellationPhotos ?? [])
+      .map((photo) => photo.url)
+      .filter(Boolean);
+
+    const row = sheet.addRow([
+      index + 1,
+      order.orderId ?? "—",
+      rider?.name || rider?.shortName || "—",
+      rider ? getVehicleLabel(lang, rider.vehicleType ?? null) : "—",
+      text.status[order.status] ?? order.status,
+      toExcelRiyadhDate(order.pickupTime) ?? "—",
+      toExcelRiyadhDate(order.actualDeliveryTime ?? order.deliveryTime) ?? "—",
+      duration === null ? "—" : duration / 86_400,
+      link(order.pickupPhoto?.url),
+      link(order.deliveryPhoto?.url),
+      order.cancellationReason ? text.reason[order.cancellationReason] : "",
+      order.cancellationNotes ?? "",
+      // One cell can hold one hyperlink; extra photos are listed as text.
+      cancellationUrls.length === 1
+        ? link(cancellationUrls[0])
+        : cancellationUrls.join("\n"),
+    ]);
+
+    row.height =
+      cancellationUrls.length > 1 ? 15 * cancellationUrls.length + 6 : 20;
+
+    row.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
+      const isLink =
+        columnNumber >= 9 && columnNumber !== 11 && columnNumber !== 12;
+
+      cell.border = border;
+      cell.font = {
+        name: "Tahoma",
+        size: 10,
+        bold: columnNumber === 2 || columnNumber === 3,
+        ...(isLink && cell.value
+          ? { color: { argb: "FF0563C1" }, underline: true }
+          : {}),
+      };
+      cell.alignment = {
+        ...alignment(isLink || columnNumber === 12 ? "left" : "center"),
+        wrapText: columnNumber === 12 || columnNumber === 13,
+      };
+    });
+
+    row.getCell(5).fill = fill(ORDER_STATUS_COLORS[order.status] ?? "#FFFFFF");
+    row.getCell(6).numFmt = "yyyy-mm-dd hh:mm";
+    row.getCell(7).numFmt = "yyyy-mm-dd hh:mm";
+    row.getCell(8).numFmt = "[h]:mm:ss";
+  });
+
+  if (orders.length > 0) {
+    sheet.autoFilter = { from: "A3", to: `${lastColumn}${orders.length + 3}` };
+  }
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const fileTag = singleDay
+    ? formatFileDate(end)
+    : `${formatFileDate(start)}_to_${formatFileDate(end)}`;
+
+  downloadBlob(
+    new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+    `orders-report-${period}-${fileTag}.xlsx`,
   );
 }

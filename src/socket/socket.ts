@@ -1,8 +1,4 @@
-
-import {
-  io,
-  type Socket,
-} from "socket.io-client";
+import { io, type Socket } from "socket.io-client";
 
 import { getToken } from "../api/client";
 
@@ -12,8 +8,7 @@ import type {
   LocationAcknowledgement,
 } from "../types/location";
 
-const SOCKET_URL =
-  "https://driverhelp.167.71.231.64.nip.io";
+const SOCKET_URL = "https://driverhelp.167.71.231.64.nip.io";
 
 let socket: Socket | null = null;
 
@@ -45,10 +40,7 @@ function createSocket(): Socket {
   });
 
   instance.on("connect_error", (error: Error) => {
-    console.warn(
-      "[Socket] Connection error:",
-      error.message,
-    );
+    console.warn("[Socket] Connection error:", error.message);
   });
 
   instance.on("disconnect", (reason: string) => {
@@ -59,7 +51,6 @@ function createSocket(): Socket {
     console.log("[Socket] Reconnected:", attempt);
   });
 
- 
   instance.io.on("reconnect_attempt", () => {
     void Promise.resolve(getToken())
       .then((token) => {
@@ -137,9 +128,7 @@ export async function connectSocket(): Promise<Socket> {
       };
 
       const handleDisconnect = () => {
-        finish(
-          new Error("Socket disconnected before connection completed"),
-        );
+        finish(new Error("Socket disconnected before connection completed"));
       };
 
       const timeout = window.setTimeout(() => {
@@ -186,78 +175,54 @@ export function disconnectSocket(): void {
   connectingPromise = null;
 }
 
-
 export async function emitDriverLocation(
   payload: DriverLiveLocationPayload,
 ): Promise<LocationAcknowledgement> {
   const instance = await connectSocket();
 
-  return new Promise<LocationAcknowledgement>(
-    (resolve, reject) => {
-      instance
-        .timeout(ACK_TIMEOUT_MS)
-        .emit(
-          "driver:location",
-          payload,
-          (
-            error: Error | null,
-            acknowledgement?: LocationAcknowledgement,
-          ) => {
-            if (error) {
-              reject(
-                new Error("Location update timed out"),
-              );
-              return;
-            }
+  return new Promise<LocationAcknowledgement>((resolve, reject) => {
+    instance
+      .timeout(ACK_TIMEOUT_MS)
+      .emit(
+        "driver:location",
+        payload,
+        (error: Error | null, acknowledgement?: LocationAcknowledgement) => {
+          if (error) {
+            reject(new Error("Location update timed out"));
+            return;
+          }
 
-            if (!acknowledgement) {
-              reject(
-                new Error("No location acknowledgement received"),
-              );
-              return;
-            }
+          if (!acknowledgement) {
+            reject(new Error("No location acknowledgement received"));
+            return;
+          }
 
-            if (!acknowledgement.success) {
-              reject(
-                new Error(
-                  acknowledgement.message ||
-                    "Unable to update location",
-                ),
-              );
-              return;
-            }
+          if (!acknowledgement.success) {
+            reject(
+              new Error(acknowledgement.message || "Unable to update location"),
+            );
+            return;
+          }
 
-            resolve(acknowledgement);
-          },
-        );
-    },
-  );
+          resolve(acknowledgement);
+        },
+      );
+  });
 }
 
-
 export function onDriverLocationUpdate(
-  callback: (
-    update: DriverLiveLocationUpdate,
-  ) => void,
+  callback: (update: DriverLiveLocationUpdate) => void,
 ): () => void {
   const instance = createSocket();
 
-  instance.on(
-    "driver:location:update",
-    callback,
-  );
+  instance.on("driver:location:update", callback);
 
   return () => {
-    instance.off(
-      "driver:location:update",
-      callback,
-    );
+    instance.off("driver:location:update", callback);
   };
 }
 
-export function onSocketConnect(
-  callback: () => void,
-): () => void {
+export function onSocketConnect(callback: () => void): () => void {
   const instance = createSocket();
 
   instance.on("connect", callback);
@@ -290,7 +255,6 @@ export function onSocketConnectError(
     instance.off("connect_error", callback);
   };
 }
-
 
 export interface DriverShiftUpdate {
   driverId: string;

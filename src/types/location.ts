@@ -1,4 +1,3 @@
-
 import type {
   DriverProfilePicture,
   DriverWorkStatus,
@@ -8,59 +7,46 @@ import type {
 export interface LocationPayload {
   latitude: number;
   longitude: number;
-
   accuracy?: number | null;
   speed?: number | null;
   heading?: number | null;
-
   recordedAt?: string;
 }
 
 export interface LocationDriver {
   id?: string;
   _id: string;
-
   name?: string;
   shortName?: string | null;
   iqamaId?: string;
   phone?: string | null;
-
   vehicleType?: VehicleType | null;
   isActive?: boolean;
   workStatus?: DriverWorkStatus;
-
   profilePicture?: DriverProfilePicture | null;
 }
 
 export interface DriverLocation {
   _id: string;
-
   driver: string | LocationDriver;
   supervisor: string;
-
   latitude: number;
   longitude: number;
-
   accuracy: number | null;
   speed: number | null;
   heading: number | null;
-
   recordedAt: string;
-
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface LocationHistoryPoint {
   _id?: string;
-
   latitude: number;
   longitude: number;
-
   accuracy: number | null;
   speed: number | null;
   heading: number | null;
-
   recordedAt: string;
 }
 
@@ -91,16 +77,13 @@ export interface DriverLocationResponse {
   driver: {
     id?: string;
     _id: string;
-
     name: string;
     shortName?: string | null;
     iqamaId: string;
     phone?: string | null;
-
     vehicleType?: VehicleType | null;
     isActive: boolean;
     workStatus?: DriverWorkStatus;
-
     profilePicture?: DriverProfilePicture | null;
   };
 
@@ -121,32 +104,24 @@ export interface DriverShiftLocationHistoryResponse {
   locations: LocationHistoryPoint[];
 }
 
-
 export type DriverLiveLocationPayload = LocationPayload;
-
 
 export interface DriverLiveLocationUpdate {
   driverId: string;
-
   latitude: number;
   longitude: number;
-
   accuracy: number | null;
   speed: number | null;
   heading: number | null;
-
   recordedAt: string;
-
   shiftId: string | null;
   isWorking: boolean;
 }
 
 export interface LocationAcknowledgement {
   success: boolean;
-
   accepted?: boolean;
   recordedAt?: string;
   locationId?: string | null;
-
   message?: string;
 }

@@ -39,26 +39,17 @@ import type {
 //   return "image/jpeg";
 // }
 
-function appendProfilePicture(
-  formData: FormData,
-  file?: File | null,
-) {
+function appendProfilePicture(formData: FormData, file?: File | null) {
   if (!file) {
     return;
   }
 
-  formData.append(
-    "profilePicture",
-    file,
-  );
+  formData.append("profilePicture", file);
 }
 export async function createDriver(payload: CreateDriverPayload) {
   const formData = new FormData();
-
   formData.append("iqamaId", payload.iqamaId);
-
   formData.append("name", payload.name);
-
   if (payload.shortName) {
     formData.append("shortName", payload.shortName);
   }
@@ -68,7 +59,6 @@ export async function createDriver(payload: CreateDriverPayload) {
   }
 
   formData.append("password", payload.password);
-
   formData.append("vehicleType", payload.vehicleType);
 
   appendProfilePicture(formData, payload.profilePictureFile);
@@ -80,13 +70,11 @@ export async function createDriver(payload: CreateDriverPayload) {
 
 export async function getMyDrivers() {
   const response = await api.get<DriversResponse>("/drivers");
-
   return response.data;
 }
 
 export async function getDriverById(driverId: string) {
   const response = await api.get<DriverResponse>(`/drivers/${driverId}`);
-
   return response.data;
 }
 
@@ -122,17 +110,11 @@ export async function updateDriver(
 
   appendProfilePicture(formData, payload.profilePictureFile);
 
-const response =
-  await api.patch<{
+  const response = await api.patch<{
     success: boolean;
     message: string;
-    driver:
-      DriverResponse["driver"];
-  }>(
-    `/drivers/${driverId}`,
-    formData,
-  );
-
+    driver: DriverResponse["driver"];
+  }>(`/drivers/${driverId}`, formData);
   return response.data;
 }
 
@@ -143,6 +125,5 @@ export async function updateDriverStatus(driverId: string, isActive: boolean) {
       isActive,
     },
   );
-
   return response.data;
 }

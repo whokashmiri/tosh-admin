@@ -5,42 +5,30 @@ import {
   type StatsPeriod,
   type SupervisorDashboardStatsResponse,
   type SupervisorRangeStatsResponse,
-   type SupervisorDriversDashboardResponse,
+  type SupervisorDriversDashboardResponse,
 } from "../types/stats";
 
 import { api } from "./client";
 
-export async function getMyStats(
-  period: StatsPeriod = "today",
-) {
-  const response =
-    await api.get<MyStatsResponse>(
-      "/stats/me",
-      {
-        params: {
-          period,
-        },
-      },
-    );
-
+export async function getMyStats(period: StatsPeriod = "today") {
+  const response = await api.get<MyStatsResponse>("/stats/me", {
+    params: {
+      period,
+    },
+  });
   return response.data;
 }
 
 export async function getMyDashboardStats() {
-  const response =
-    await api.get<MyDashboardStatsResponse>(
-      "/stats/me/dashboard",
-    );
-
+  const response = await api.get<MyDashboardStatsResponse>(
+    "/stats/me/dashboard",
+  );
   return response.data;
 }
 
 export async function getSupervisorDashboardStats() {
   const response =
-    await api.get<SupervisorDashboardStatsResponse>(
-      "/stats/dashboard",
-    );
-
+    await api.get<SupervisorDashboardStatsResponse>("/stats/dashboard");
   return response.data;
 }
 
@@ -49,22 +37,18 @@ export async function getSupervisorRangeStats(
   to: string,
   driverId?: string,
 ) {
-  const response =
-    await api.get<SupervisorRangeStatsResponse>(
-      "/stats/range",
-      {
-        params: {
-          from,
-          to,
+  const response = await api.get<SupervisorRangeStatsResponse>("/stats/range", {
+    params: {
+      from,
+      to,
 
-          ...(driverId
-            ? {
-                driverId,
-              }
-            : {}),
-        },
-      },
-    );
+      ...(driverId
+        ? {
+            driverId,
+          }
+        : {}),
+    },
+  });
 
   return response.data;
 }
@@ -73,25 +57,21 @@ export async function getDriverStats(
   driverId: string,
   period: StatsPeriod = "today",
 ) {
-  const response =
-    await api.get<DriverStatsResponse>(
-      `/stats/drivers/${driverId}`,
-      {
-        params: {
-          period,
-        },
+  const response = await api.get<DriverStatsResponse>(
+    `/stats/drivers/${driverId}`,
+    {
+      params: {
+        period,
       },
-    );
+    },
+  );
 
   return response.data;
 }
 
-export async function getSupervisorDriversDashboard():
-  Promise<SupervisorDriversDashboardResponse> {
-  const response =
-    await api.get<SupervisorDriversDashboardResponse>(
-      "/stats/drivers-dashboard",
-    );
-
+export async function getSupervisorDriversDashboard(): Promise<SupervisorDriversDashboardResponse> {
+  const response = await api.get<SupervisorDriversDashboardResponse>(
+    "/stats/drivers-dashboard",
+  );
   return response.data;
 }

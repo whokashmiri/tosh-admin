@@ -1,10 +1,5 @@
-import {
-  AuthBrandPanel,
-} from "../components/auth/AuthBrandPanel";
-
-import {
-  RegisterForm,
-} from "../components/auth/RegisterForm";
+import { AuthBrandPanel } from "../components/auth/AuthBrandPanel";
+import { RegisterForm } from "../components/auth/RegisterForm";
 
 export default function RegisterPage() {
   return (

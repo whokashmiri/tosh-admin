@@ -1,40 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-    endShift as endShiftApi,
-    getActiveShift,
-    startShift as startShiftApi,
+  endShift as endShiftApi,
+  getActiveShift,
+  startShift as startShiftApi,
 } from "../api";
 
 import type { DriverShift } from "../types/shift";
 import { onMyShiftUpdate } from "../socket/socket";
 
 import {
-    formatDuration,
-    formatDurationShort,
-    getElapsedSeconds,
-    getErrorMessage,
+  formatDuration,
+  formatDurationShort,
+  getElapsedSeconds,
+  getErrorMessage,
 } from "../utils";
 
 export function useShift(locale: "ar" | "en" = "ar") {
   const [activeShift, setActiveShift] = useState<DriverShift | null>(null);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [isStarting, setIsStarting] = useState(false);
-
   const [isEnding, setIsEnding] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
   const loadActiveShift = useCallback(async () => {
     try {
       setError(null);
-
       const response = await getActiveShift();
-
       setActiveShift(response.shift);
 
       if (response.shift) {
@@ -46,7 +38,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
       return response.shift;
     } catch (err) {
       setError(getErrorMessage(err, "Unable to load active shift"));
-
       throw err;
     }
   }, []);
@@ -62,9 +53,6 @@ export function useShift(locale: "ar" | "en" = "ar") {
 
     void initialize();
   }, [loadActiveShift]);
-
-
-  // Server-side shift changes (e.g. midnight auto-close).
   useEffect(() => {
     const remove = onMyShiftUpdate(() => {
       void loadActiveShift().catch(() => undefined);
@@ -76,12 +64,10 @@ export function useShift(locale: "ar" | "en" = "ar") {
   useEffect(() => {
     if (!activeShift) {
       setElapsedSeconds(0);
-
       return;
     }
 
     setElapsedSeconds(getElapsedSeconds(activeShift.startedAt));
-
     const interval = setInterval(() => {
       setElapsedSeconds(getElapsedSeconds(activeShift.startedAt));
     }, 1000);
@@ -95,17 +81,12 @@ export function useShift(locale: "ar" | "en" = "ar") {
     try {
       setIsStarting(true);
       setError(null);
-
       const response = await startShiftApi();
-
       setActiveShift(response.shift);
-
       setElapsedSeconds(getElapsedSeconds(response.shift.startedAt));
-
       return response.shift;
     } catch (err) {
       setError(getErrorMessage(err, "Unable to start shift"));
-
       throw err;
     } finally {
       setIsStarting(false);
@@ -116,16 +97,12 @@ export function useShift(locale: "ar" | "en" = "ar") {
     try {
       setIsEnding(true);
       setError(null);
-
       const response = await endShiftApi();
-
       setActiveShift(null);
       setElapsedSeconds(0);
-
       return response.shift;
     } catch (err) {
       setError(getErrorMessage(err, "Unable to end shift"));
-
       throw err;
     } finally {
       setIsEnding(false);
@@ -144,22 +121,16 @@ export function useShift(locale: "ar" | "en" = "ar") {
 
   return {
     activeShift,
-
     isWorking: Boolean(activeShift),
-
     elapsedSeconds,
     formattedDuration,
     timer,
-
     isLoading,
     isStarting,
     isEnding,
-
     error,
-
     startShift: start,
     endShift: end,
-
     refresh: () => loadActiveShift(),
   };
 }

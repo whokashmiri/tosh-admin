@@ -1,24 +1,11 @@
-
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import L from "leaflet";
 
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  useMap,
-} from "react-leaflet";
+import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
-import { DriverOrderHistory } from
-  "../components/drivers/DriverOrderHistory";
+import { DriverOrderHistory } from "../components/drivers/DriverOrderHistory";
 
 import {
   // Bike,
@@ -56,35 +43,20 @@ import type {
   DriverLocation,
 } from "../types/location";
 
-
 const DEFAULT_CENTER = {
   longitude: 46.6753,
   latitude: 24.7136,
   zoom: 10,
 };
 
-
-function createDriverIcon(
-  item: LocationWithDriver,
-  selected: boolean
-) {
+function createDriverIcon(item: LocationWithDriver, selected: boolean) {
   const active = item.isWorking && item.fresh;
-
-  const name =
-    item.driver?.shortName ||
-    item.driver?.name ||
-    "Driver";
+  const name = item.driver?.shortName || item.driver?.name || "Driver";
 
   const phone = item.driver?.phone || "-";
-
-  const vehicle =
-    item.driver?.vehicleType || "walking";
-
+  const vehicle = item.driver?.vehicleType || "walking";
   const picture = item.driver?.profilePicture?.url;
-
-  // Only allow HTTP(S) profile image URLs
-  const safePicture =
-    picture && /^https?:\/\//i.test(picture) ? picture : null;
+  const safePicture = picture && /^https?:\/\//i.test(picture) ? picture : null;
 
   const avatar = safePicture
     ? `<img
@@ -149,16 +121,18 @@ function createDriverIcon(
 }
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;",
-  })[char] ?? char);
+  return value.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[char] ?? char,
+  );
 }
-
-
 
 function MapInstance({
   mapRef,
@@ -192,10 +166,7 @@ type LocationWithDriver = {
   fresh: boolean;
 };
 
-type SocketState =
-  | "connecting"
-  | "connected"
-  | "disconnected";
+type SocketState = "connecting" | "connected" | "disconnected";
 
 function getDriverId(location: DriverLocation): string | null {
   if (typeof location.driver === "string") {
@@ -222,16 +193,11 @@ function isFresh(value: string | null | undefined, now: number) {
   const time = getTime(value);
 
   return (
-    time !== null &&
-    time <= now + 30000 &&
-    now - time <= LOCATION_FRESH_MS
+    time !== null && time <= now + 30000 && now - time <= LOCATION_FRESH_MS
   );
 }
 
-function validCoordinates(
-  latitude: number,
-  longitude: number,
-): boolean {
+function validCoordinates(latitude: number, longitude: number): boolean {
   return (
     Number.isFinite(latitude) &&
     Number.isFinite(longitude) &&
@@ -247,10 +213,7 @@ function formatAge(value: string | null | undefined, now: number) {
 
   if (time === null) return "Unknown";
 
-  const seconds = Math.max(
-    0,
-    Math.floor((now - time) / 1000),
-  );
+  const seconds = Math.max(0, Math.floor((now - time) / 1000));
 
   if (seconds < 60) return `${seconds}s ago`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
@@ -259,8 +222,6 @@ function formatAge(value: string | null | undefined, now: number) {
   return new Date(time).toLocaleString();
 }
 
-// Preserve the newest coordinate when REST and Socket.IO
-// updates are received in different orders.
 function mergeLocations(
   current: DriverLocation[],
   incoming: DriverLocation[],
@@ -282,14 +243,14 @@ function mergeLocations(
     if (!validCoordinates(latitude, longitude)) continue;
 
     const previous = byDriver.get(id);
-
     const incomingTime = getTime(item.recordedAt);
     const previousTime = getTime(previous?.recordedAt);
 
-    if (previous && (
-      incomingTime === null ||
-      (previousTime !== null && incomingTime <= previousTime)
-    )) {
+    if (
+      previous &&
+      (incomingTime === null ||
+        (previousTime !== null && incomingTime <= previousTime))
+    ) {
       continue;
     }
 
@@ -298,8 +259,7 @@ function mergeLocations(
       ...item,
       latitude,
       longitude,
-      // Preserve populated profile data from REST when
-      // a later response only contains a driver ID.
+
       driver:
         typeof item.driver === "string" &&
         previous &&
@@ -315,8 +275,8 @@ function mergeLocations(
 export default function LiveLocationPage() {
   const { t } = useTranslation();
   const handleMapReady = useCallback(() => {
-  setMapReady(true);
-}, []);
+    setMapReady(true);
+  }, []);
 
   const mapRef = useRef<L.Map | null>(null);
   const historySectionRef = useRef<HTMLElement | null>(null);
@@ -327,28 +287,19 @@ export default function LiveLocationPage() {
   const lastUnknownRefreshRef = useRef(0);
   const statusReceivedAtRef = useRef<Record<string, number>>({});
   const knownLocationIdsRef = useRef(new Set<string>());
-
   const [mapReady, setMapReady] = useState(false);
-
   const [locations, setLocations] = useState<DriverLocation[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
-
-  const [workingStatus, setWorkingStatus] = useState<
-    Record<string, boolean>
-  >({});
-
-  const [selectedDriverId, setSelectedDriverId] =
-    useState<string | null>(null);
-
+  const [workingStatus, setWorkingStatus] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [socketState, setSocketState] =
-    useState<SocketState>("connecting");
-
+  const [socketState, setSocketState] = useState<SocketState>("connecting");
   const [now, setNow] = useState(Date.now());
-
   // const [viewState, setViewState] = useState(DEFAULT_CENTER);
 
   const loadData = useCallback(async (background = false) => {
@@ -363,23 +314,19 @@ export default function LiveLocationPage() {
       } else {
         setLoading(true);
       }
-
       setError(null);
 
-      const [locationResponse, driverResponse] =
-        await Promise.all([
-          getMyDriversLocations(),
-          getMyDrivers(),
-        ]);
+      const [locationResponse, driverResponse] = await Promise.all([
+        getMyDriversLocations(),
+        getMyDrivers(),
+      ]);
 
       if (requestId !== loadRequestRef.current) return;
 
       const incomingLocations = locationResponse.locations ?? [];
       const incomingDrivers = driverResponse.drivers ?? [];
 
-      setLocations((current) =>
-        mergeLocations(current, incomingLocations),
-      );
+      setLocations((current) => mergeLocations(current, incomingLocations));
       for (const item of incomingLocations) {
         const id = getDriverId(item);
         if (id) knownLocationIdsRef.current.add(id);
@@ -396,10 +343,6 @@ export default function LiveLocationPage() {
           initialStatuses[id] = driver.workStatus === "working";
         }
       }
-
-      // The REST driver directory is the authority for shift status.
-      // A real-time location event received AFTER this request started
-      // can supersede this snapshot; earlier events cannot.
       setWorkingStatus((current) => {
         const next = { ...initialStatuses };
         for (const [id, status] of Object.entries(current)) {
@@ -413,9 +356,7 @@ export default function LiveLocationPage() {
       if (requestId !== loadRequestRef.current) return;
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load driver locations",
+        err instanceof Error ? err.message : "Unable to load driver locations",
       );
     } finally {
       if (background) refreshInFlightRef.current = false;
@@ -447,19 +388,13 @@ export default function LiveLocationPage() {
     return () => {
       loadRequestRef.current++;
       window.clearInterval(interval);
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibility,
-      );
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [loadData]);
 
   // Update freshness independently of location events.
   useEffect(() => {
-    const interval = window.setInterval(
-      () => setNow(Date.now()),
-      10000,
-    );
+    const interval = window.setInterval(() => setNow(Date.now()), 10000);
 
     return () => window.clearInterval(interval);
   }, []);
@@ -498,10 +433,6 @@ export default function LiveLocationPage() {
         }));
 
         setNow(Date.now());
-
-        // A newly assigned driver may not exist in the initial REST list.
-        // Fetch their populated profile without inserting an unknown marker.
-        // Throttle this recovery to prevent request storms.
         if (!knownLocationIdsRef.current.has(update.driverId)) {
           if (Date.now() - lastUnknownRefreshRef.current > 5000) {
             lastUnknownRefreshRef.current = Date.now();
@@ -516,13 +447,10 @@ export default function LiveLocationPage() {
           );
 
           if (!previous) {
-            // REST provides the driver profile.
-            // Synchronize when a new location appears.
             return current;
           }
 
-          const previousTime =
-            getTime(previous.recordedAt) ?? -Infinity;
+          const previousTime = getTime(previous.recordedAt) ?? -Infinity;
 
           if (incomingTime <= previousTime) return current;
 
@@ -537,9 +465,7 @@ export default function LiveLocationPage() {
           };
 
           return current.map((item) =>
-            getDriverId(item) === update.driverId
-              ? next
-              : item,
+            getDriverId(item) === update.driverId ? next : item,
           );
         });
       },
@@ -561,8 +487,6 @@ export default function LiveLocationPage() {
       if (!active) return;
 
       setSocketState("connected");
-
-      // Recover any updates missed during disconnection.
       void loadData(true);
     });
 
@@ -585,7 +509,6 @@ export default function LiveLocationPage() {
       })
       .catch((err) => {
         if (!active) return;
-
         setSocketState("disconnected");
         console.warn("[LiveMap] Connection failed:", err);
       });
@@ -622,21 +545,20 @@ export default function LiveLocationPage() {
       if (!validCoordinates(latitude, longitude)) return [];
 
       const driver =
-        driverMap.get(id) ??
-        (getLocationDriver(location) as Driver | null);
+        driverMap.get(id) ?? (getLocationDriver(location) as Driver | null);
 
-      return [{
-        location: {
-          ...location,
-          latitude,
-          longitude,
+      return [
+        {
+          location: {
+            ...location,
+            latitude,
+            longitude,
+          },
+          driver,
+          isWorking: workingStatus[id] ?? driver?.workStatus === "working",
+          fresh: isFresh(location.recordedAt, now),
         },
-        driver,
-        isWorking:
-          workingStatus[id] ??
-          (driver?.workStatus === "working"),
-        fresh: isFresh(location.recordedAt, now),
-      }];
+      ];
     });
   }, [locations, driverMap, workingStatus, now]);
 
@@ -653,98 +575,91 @@ export default function LiveLocationPage() {
         driver?.iqamaId,
         driver?.vehicleType,
       ].some((value) =>
-        String(value ?? "").toLowerCase().includes(query),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(query),
       ),
     );
   }, [mappedLocations, search]);
 
   const selected = useMemo(() => {
-    return mappedLocations.find(
-      (item) =>
-        getDriverId(item.location) === selectedDriverId,
-    ) ?? null;
+    return (
+      mappedLocations.find(
+        (item) => getDriverId(item.location) === selectedDriverId,
+      ) ?? null
+    );
   }, [mappedLocations, selectedDriverId]);
 
-const fitAllDrivers = useCallback(() => {
-  const map = mapRef.current;
+  const fitAllDrivers = useCallback(() => {
+    const map = mapRef.current;
 
-  if (!map || mappedLocations.length === 0) return;
+    if (!map || mappedLocations.length === 0) return;
 
-  if (mappedLocations.length === 1) {
-    const location = mappedLocations[0].location;
+    if (mappedLocations.length === 1) {
+      const location = mappedLocations[0].location;
 
-    map.flyTo(
-      [
-        Number(location.latitude),
-        Number(location.longitude),
-      ],
-      14,
-      { duration: 0.6 }
+      map.flyTo([Number(location.latitude), Number(location.longitude)], 14, {
+        duration: 0.6,
+      });
+
+      return;
+    }
+
+    const bounds = L.latLngBounds(
+      mappedLocations.map((item) => [
+        Number(item.location.latitude),
+        Number(item.location.longitude),
+      ]),
     );
 
-    return;
-  }
-
-  const bounds = L.latLngBounds(
-    mappedLocations.map((item) => [
-      Number(item.location.latitude),
-      Number(item.location.longitude),
-    ])
-  );
-
-  map.fitBounds(bounds, {
-    paddingTopLeft: [90, 90],
-    paddingBottomRight: [90, 110],
-    maxZoom: 15,
-    animate: true,
-    duration: 0.7,
-  });
-}, [mappedLocations]);
+    map.fitBounds(bounds, {
+      paddingTopLeft: [90, 90],
+      paddingBottomRight: [90, 110],
+      maxZoom: 15,
+      animate: true,
+      duration: 0.7,
+    });
+  }, [mappedLocations]);
 
   const mapDriverIds = useMemo(
-    () => mappedLocations.map((item) => getDriverId(item.location)).sort().join(","),
+    () =>
+      mappedLocations
+        .map((item) => getDriverId(item.location))
+        .sort()
+        .join(","),
     [mappedLocations],
   );
 
   useEffect(() => {
     if (!mapReady || loading || mappedLocations.length === 0) return;
-
-    // Fit when drivers first appear or the set of visible drivers changes.
-    // Do NOT continuously recenter while existing drivers move.
-    const timer = window.setTimeout(() => {
-      fitAllDrivers();
-      initialFitDone.current = true;
-    }, initialFitDone.current ? 250 : 550);
+    const timer = window.setTimeout(
+      () => {
+        fitAllDrivers();
+        initialFitDone.current = true;
+      },
+      initialFitDone.current ? 250 : 550,
+    );
 
     return () => window.clearTimeout(timer);
-    // Depend on driver identity, not GPS position or 10-second freshness ticks.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, loading, mapDriverIds]);
 
- function selectDriver(item: LocationWithDriver) {
-  const id = getDriverId(item.location);
+  function selectDriver(item: LocationWithDriver) {
+    const id = getDriverId(item.location);
 
-  if (!id) return;
+    if (!id) return;
 
-  setSelectedDriverId(id);
+    setSelectedDriverId(id);
 
-  mapRef.current?.flyTo(
-    [
-      Number(item.location.latitude),
-      Number(item.location.longitude),
-    ],
-    15,
-    { duration: 0.6 }
-  );
-}
+    mapRef.current?.flyTo(
+      [Number(item.location.latitude), Number(item.location.longitude)],
+      15,
+      { duration: 0.6 },
+    );
+  }
 
-  const workingCount = mappedLocations.filter(
-    (item) => item.isWorking,
-  ).length;
+  const workingCount = mappedLocations.filter((item) => item.isWorking).length;
 
-  const freshCount = mappedLocations.filter(
-    (item) => item.fresh,
-  ).length;
+  const freshCount = mappedLocations.filter((item) => item.fresh).length;
 
   return (
     <div className="min-h-screen bg-[#F4F6F6]">
@@ -798,10 +713,26 @@ const fitAllDrivers = useCallback(() => {
           </div>
 
           <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <LocationStat title={t("locationPage.onMap", "On Map")} value={mappedLocations.length} icon={<MapPin size={19} />} />
-            <LocationStat title={t("locationPage.working", "Working")} value={workingCount} icon={<LocateFixed size={19} />} />
-            <LocationStat title={t("locationPage.freshGps", "Fresh GPS")} value={freshCount} icon={<RefreshCw size={19} />} />
-            <LocationStat title={t("locationPage.drivers", "Drivers")} value={drivers.length} icon={<Users size={19} />} />
+            <LocationStat
+              title={t("locationPage.onMap", "On Map")}
+              value={mappedLocations.length}
+              icon={<MapPin size={19} />}
+            />
+            <LocationStat
+              title={t("locationPage.working", "Working")}
+              value={workingCount}
+              icon={<LocateFixed size={19} />}
+            />
+            <LocationStat
+              title={t("locationPage.freshGps", "Fresh GPS")}
+              value={freshCount}
+              icon={<RefreshCw size={19} />}
+            />
+            <LocationStat
+              title={t("locationPage.drivers", "Drivers")}
+              value={drivers.length}
+              icon={<Users size={19} />}
+            />
           </div>
 
           {error && (
@@ -817,60 +748,44 @@ const fitAllDrivers = useCallback(() => {
           ) : (
             <section className="grid h-[75vh] min-h-125 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm xl:grid-cols-[minmax(0,1fr)_320px]">
               <div className="relative min-h-0">
-              
-<MapContainer
-  center={[
-    DEFAULT_CENTER.latitude,
-    DEFAULT_CENTER.longitude,
-  ]}
-  zoom={DEFAULT_CENTER.zoom}
-  scrollWheelZoom
-  zoomControl
-  style={{
-    width: "100%",
-    height: "100%",
-  }}
->
-  <MapInstance
-    mapRef={mapRef}
-    onReady={handleMapReady}
-  />
+                <MapContainer
+                  center={[DEFAULT_CENTER.latitude, DEFAULT_CENTER.longitude]}
+                  zoom={DEFAULT_CENTER.zoom}
+                  scrollWheelZoom
+                  zoomControl
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  <MapInstance mapRef={mapRef} onReady={handleMapReady} />
 
-  <TileLayer
-    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-    maxZoom={19}
-  />
+                  <TileLayer
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    maxZoom={19}
+                  />
 
-  {filteredLocations.map((item) => {
-    const id = getDriverId(item.location);
+                  {filteredLocations.map((item) => {
+                    const id = getDriverId(item.location);
+                    if (!id) return null;
+                    return (
+                      <Marker
+                        key={id}
+                        position={[
+                          Number(item.location.latitude),
+                          Number(item.location.longitude),
+                        ]}
+                        icon={createDriverIcon(item, selectedDriverId === id)}
+                        eventHandlers={{
+                          click: () => selectDriver(item),
+                        }}
+                      ></Marker>
+                    );
+                  })}
+                </MapContainer>
 
-    if (!id) return null;
-
-    return (
-    
-<Marker
-  key={id}
-  position={[
-    Number(item.location.latitude),
-    Number(item.location.longitude),
-  ]}
-  icon={createDriverIcon(
-    item,
-    selectedDriverId === id
-  )}
-  eventHandlers={{
-    click: () => selectDriver(item),
-  }}
->
-</Marker>
-
-    );
-  })}
-</MapContainer>
-
-
-                <div className="absolute inset-e-3 top-3 z-10">
+                <div className="absolute inset-e-3 top-3 z-1000">
                   <button
                     type="button"
                     onClick={fitAllDrivers}
@@ -882,7 +797,7 @@ const fitAllDrivers = useCallback(() => {
                 </div>
 
                 {selected && (
-                  <div className="absolute inset-x-3 bottom-4 z-10 max-w-md rounded-2xl border border-[#D6DEDE] bg-white/95 p-4 shadow-xl backdrop-blur-sm">
+                  <div className="absolute inset-x-3 bottom-4 z-1000 max-w-md rounded-2xl border border-[#D6DEDE] bg-white/95 p-4 shadow-xl backdrop-blur-sm">
                     <div className="flex items-start gap-3">
                       <DriverAvatar
                         driver={selected.driver}
@@ -891,13 +806,16 @@ const fitAllDrivers = useCallback(() => {
                       />
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-sm font-black text-[#07393C]">
-                          {selected.driver?.shortName || selected.driver?.name || "Driver"}
+                          {selected.driver?.shortName ||
+                            selected.driver?.name ||
+                            "Driver"}
                         </h3>
-                        {selected.driver?.shortName && selected.driver?.name && (
-                          <p className="truncate text-[11px] text-[#667577]">
-                            {selected.driver.name}
-                          </p>
-                        )}
+                        {selected.driver?.shortName &&
+                          selected.driver?.name && (
+                            <p className="truncate text-[11px] text-[#667577]">
+                              {selected.driver.name}
+                            </p>
+                          )}
                         <p className="mt-1 text-xs text-[#667577]">
                           {selected.driver?.phone || "-"}
                         </p>
@@ -929,23 +847,29 @@ const fitAllDrivers = useCallback(() => {
                       />
                       <InfoBox
                         label="Speed"
-                        value={selected.location.speed != null
-                          ? `${Math.max(0, Number(selected.location.speed) * 3.6).toFixed(0)} km/h`
-                          : "-"}
+                        value={
+                          selected.location.speed != null
+                            ? `${Math.max(0, Number(selected.location.speed) * 3.6).toFixed(0)} km/h`
+                            : "-"
+                        }
                       />
                       <InfoBox
                         label="Accuracy"
-                        value={selected.location.accuracy != null
-                          ? `${Math.round(Number(selected.location.accuracy))} m`
-                          : "-"}
+                        value={
+                          selected.location.accuracy != null
+                            ? `${Math.round(Number(selected.location.accuracy))} m`
+                            : "-"
+                        }
                       />
                     </div>
                     <button
                       type="button"
-                      onClick={() => historySectionRef.current?.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start",
-                      })}
+                      onClick={() =>
+                        historySectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        })
+                      }
                       className="mt-3 w-full rounded-lg bg-[#07393C] py-2.5 text-xs font-bold text-white hover:bg-[#2C666E]"
                     >
                       {t("orders.history", "View Order History")}
@@ -956,7 +880,6 @@ const fitAllDrivers = useCallback(() => {
 
               <aside className="flex min-h-0 flex-col border-t border-[#D6DEDE] xl:border-s xl:border-t-0">
                 <div className="border-b border-[#EDF0F0] p-4">
-
                   <div className="relative mt-3">
                     <Search
                       size={15}
@@ -997,12 +920,11 @@ const fitAllDrivers = useCallback(() => {
                               item.driver?.name ||
                               "Driver"}
                           </div>
-                        <div className="min-w-0 flex flex-row gap-3">
-                          <div className="mt-1 flex items-center gap-1 text-[10px] text-[#667577]">
-                            <Phone size={11} />
-                            {item.driver?.phone || "-"}
-                          </div>
-
+                          <div className="min-w-0 flex flex-row gap-3">
+                            <div className="mt-1 flex items-center gap-1 text-[10px] text-[#667577]">
+                              <Phone size={11} />
+                              {item.driver?.phone || "-"}
+                            </div>
                           </div>
                         </div>
 
@@ -1041,7 +963,9 @@ const fitAllDrivers = useCallback(() => {
                   />
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-black text-[#07393C]">
-                      {selected.driver?.shortName || selected.driver?.name || "Driver"}
+                      {selected.driver?.shortName ||
+                        selected.driver?.name ||
+                        "Driver"}
                     </h2>
                     <p className="text-xs text-[#667577]">
                       {t("orders.history", "Order History")}
@@ -1134,28 +1058,18 @@ function LocationStat({
     <div className="flex items-center gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm">
       <div className="text-[#07393C]">{icon}</div>
       <div>
-        <div className="text-xl font-black text-[#07393C]">
-          {value}
-        </div>
+        <div className="text-xl font-black text-[#07393C]">{value}</div>
         <div className="text-xs text-[#667577]">{title}</div>
       </div>
     </div>
   );
 }
 
-function InfoBox({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function InfoBox({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-[#F0EDEE] p-3">
       <div className="text-[10px] text-[#667577]">{label}</div>
-      <div className="mt-1 text-xs font-black text-[#07393C]">
-        {value}
-      </div>
+      <div className="mt-1 text-xs font-black text-[#07393C]">{value}</div>
     </div>
   );
 }

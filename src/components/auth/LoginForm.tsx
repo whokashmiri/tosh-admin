@@ -1,7 +1,4 @@
-import {
-  useState,
-  type FormEvent,
-} from "react";
+import { useState, type FormEvent } from "react";
 
 import {
   Eye,
@@ -15,7 +12,6 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 
@@ -23,35 +19,21 @@ function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
     return error.message;
   }
-
   return "Unable to sign in";
 }
 
 export function LoginForm() {
   const { t } = useTranslation();
-
   const navigate = useNavigate();
-
   const { login } = useAuth();
-
-  const {
-    language,
-    toggleLanguage,
-  } = useLanguage();
-
+  const { language, toggleLanguage } = useLanguage();
   const [iqamaId, setIqamaId] = useState("");
-
   const [password, setPassword] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (isSubmitting) {
@@ -61,30 +43,17 @@ export function LoginForm() {
     const cleanIqamaId = iqamaId.trim();
 
     if (!cleanIqamaId) {
-      setError(
-        t(
-          "auth.iqamaRequired",
-          "Iqama ID is required",
-        ),
-      );
-
+      setError(t("auth.iqamaRequired", "Iqama ID is required"));
       return;
     }
 
     if (!password) {
-      setError(
-        t(
-          "auth.passwordRequired",
-          "Password is required",
-        ),
-      );
-
+      setError(t("auth.passwordRequired", "Password is required"));
       return;
     }
 
     try {
       setError(null);
-
       setIsSubmitting(true);
 
       const user = await login({
@@ -129,10 +98,7 @@ export function LoginForm() {
           className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 text-xs font-bold text-[#07393C] transition hover:border-[#2C666E] hover:bg-[#F0EDEE]"
         >
           <Languages size={15} />
-
-          {language === "ar"
-            ? "English"
-            : "العربية"}
+          {language === "ar" ? "English" : "العربية"}
         </button>
       </div>
 
@@ -140,21 +106,12 @@ export function LoginForm() {
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#07393C] text-white shadow-lg shadow-[#07393C]/15">
           <LogIn size={20} />
         </div>
-
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2C666E]">
-          {t(
-            "auth.welcomeBack",
-            "Welcome back",
-          )}
+          {t("auth.welcomeBack", "Welcome back")}
         </p>
-
         <h2 className="mt-2 text-3xl font-black tracking-tight text-[#0A090C]">
-          {t(
-            "auth.signIn",
-            "Sign in to TOSH",
-          )}
+          {t("auth.signIn", "Sign in to TOSH")}
         </h2>
-
         <p className="mt-3 max-w-sm text-sm leading-6 text-[#667577]">
           {t(
             "auth.loginDescription",
@@ -163,19 +120,13 @@ export function LoginForm() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5"
-      >
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label
             htmlFor="iqamaId"
             className="mb-2 block text-xs font-bold text-[#07393C]"
           >
-            {t(
-              "auth.iqamaId",
-              "Iqama ID",
-            )}
+            {t("auth.iqamaId", "Iqama ID")}
           </label>
 
           <div className="group relative">
@@ -197,10 +148,7 @@ export function LoginForm() {
                   setError(null);
                 }
               }}
-              placeholder={t(
-                "auth.iqamaPlaceholder",
-                "Enter your Iqama ID",
-              )}
+              placeholder={t("auth.iqamaPlaceholder", "Enter your Iqama ID")}
               className="h-12 w-full rounded-xl border border-[#CAD4D4] bg-white pl-11 pr-4 text-sm font-medium text-[#0A090C] outline-none transition placeholder:text-[#9AA8AA] focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10 rtl:pl-4 rtl:pr-11"
             />
           </div>
@@ -211,10 +159,7 @@ export function LoginForm() {
             htmlFor="password"
             className="mb-2 block text-xs font-bold text-[#07393C]"
           >
-            {t(
-              "auth.password",
-              "Password",
-            )}
+            {t("auth.password", "Password")}
           </label>
 
           <div className="group relative">
@@ -225,11 +170,7 @@ export function LoginForm() {
 
             <input
               id="password"
-              type={
-                showPassword
-                  ? "text"
-                  : "password"
-              }
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               value={password}
               onChange={(event) => {
@@ -239,10 +180,7 @@ export function LoginForm() {
                   setError(null);
                 }
               }}
-              placeholder={t(
-                "auth.passwordPlaceholder",
-                "Enter your password",
-              )}
+              placeholder={t("auth.passwordPlaceholder", "Enter your password")}
               className="h-12 w-full rounded-xl border border-[#CAD4D4] bg-white pl-11 pr-12 text-sm font-medium text-[#0A090C] outline-none transition placeholder:text-[#9AA8AA] focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10 rtl:pl-12 rtl:pr-11"
             />
 
@@ -251,9 +189,7 @@ export function LoginForm() {
               onClick={() => setShowPassword((current) => !current)}
               className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#667577] transition hover:bg-[#F0EDEE] hover:text-[#07393C] rtl:left-3 rtl:right-auto"
             >
-              {showPassword
-                ? <EyeOff size={16} />
-                : <Eye size={16} />}
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </div>
@@ -271,24 +207,15 @@ export function LoginForm() {
         >
           {isSubmitting ? (
             <>
-              <Loader2
-                size={17}
-                className="animate-spin"
-              />
+              <Loader2 size={17} className="animate-spin" />
 
-              {t(
-                "auth.signingIn",
-                "Signing in...",
-              )}
+              {t("auth.signingIn", "Signing in...")}
             </>
           ) : (
             <>
               <LogIn size={17} />
 
-              {t(
-                "auth.signInButton",
-                "Sign In",
-              )}
+              {t("auth.signInButton", "Sign In")}
             </>
           )}
         </button>

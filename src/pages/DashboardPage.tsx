@@ -1,10 +1,5 @@
-
 import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Activity,
@@ -22,7 +17,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { getMyDrivers } from "../api/driverApi";
-
 import {
   getSupervisorDashboardStats,
   getSupervisorDriversDashboard,
@@ -34,7 +28,6 @@ import { StatCard } from "../components/dashboard/StatCard";
 import { DriverOrderHistory } from "../components/drivers/DriverOrderHistory";
 
 import type { Driver } from "../types/driver";
-
 import type {
   SupervisorDashboardStatsResponse,
   SupervisorDashboardDriverItem,
@@ -73,9 +66,7 @@ function formatTime(value?: string | null) {
 }
 
 function formatDuration(seconds?: number | null) {
-  const totalMinutes = Math.floor(
-    Math.max(0, Number(seconds) || 0) / 60,
-  );
+  const totalMinutes = Math.floor(Math.max(0, Number(seconds) || 0) / 60);
 
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -83,26 +74,21 @@ function formatDuration(seconds?: number | null) {
   if (!hours && !minutes) return "0m";
   if (!hours) return `${minutes}m`;
   if (!minutes) return `${hours}h`;
-
   return `${hours}h ${minutes}m`;
 }
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
   const [drivers, setDrivers] = useState<Driver[]>([]);
-
   const [dashboardDrivers, setDashboardDrivers] = useState<
     SupervisorDashboardDriverItem[]
   >([]);
-
-  const [stats, setStats] =
-    useState<SupervisorDashboardStatsResponse | null>(null);
-
+  const [stats, setStats] = useState<SupervisorDashboardStatsResponse | null>(
+    null,
+  );
   const [filter, setFilter] = useState<DriverFilter>("all");
   const [expandedDriverId, setExpandedDriverId] = useState<string | null>(null);
-
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,18 +101,13 @@ export default function DashboardPage() {
         } else {
           setLoading(true);
         }
-
         setError(null);
-
-        const [
-          driversResponse,
-          statsResponse,
-          dashboardResponse,
-        ] = await Promise.all([
-          getMyDrivers(),
-          getSupervisorDashboardStats(),
-          getSupervisorDriversDashboard(),
-        ]);
+        const [driversResponse, statsResponse, dashboardResponse] =
+          await Promise.all([
+            getMyDrivers(),
+            getSupervisorDashboardStats(),
+            getSupervisorDriversDashboard(),
+          ]);
 
         setDrivers(driversResponse.drivers ?? []);
         setStats(statsResponse);
@@ -135,10 +116,7 @@ export default function DashboardPage() {
         setError(
           err instanceof Error
             ? err.message
-            : t(
-                "supervisor.dashboardLoadFailed",
-                "Unable to load dashboard",
-              ),
+            : t("supervisor.dashboardLoadFailed", "Unable to load dashboard"),
         );
       } finally {
         setLoading(false);
@@ -151,54 +129,36 @@ export default function DashboardPage() {
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
-
-  // Real-time: shift start / end and order changes.
   useSupervisorLiveRefresh(() => loadDashboard(true));
+  const detailedDrivers: DashboardDriver[] = dashboardDrivers.map((item) => {
+    const matchingDriver = drivers.find(
+      (driver) => (driver._id ?? driver.id) === item.driver._id,
+    );
 
-  // Use the statistics API as the source of truth
-  // for working status and delivery metrics.
-  const detailedDrivers: DashboardDriver[] =
-    dashboardDrivers.map((item) => {
-      const matchingDriver = drivers.find(
-        (driver) =>
-          (driver._id ?? driver.id) === item.driver._id,
-      );
+    return {
+      driver: {
+        ...item.driver,
+        ...matchingDriver,
+        profilePicture:
+          matchingDriver?.profilePicture ?? item.driver.profilePicture,
+      } as Driver,
+      workingNow: item.todayWork.workingNow,
+      orders: item.orders,
+      todayWork: item.todayWork,
+    };
+  });
 
-      return {
-        driver: {
-          ...item.driver,
-          ...matchingDriver,
-          profilePicture:
-            matchingDriver?.profilePicture ??
-            item.driver.profilePicture,
-        } as Driver,
-
-        workingNow: item.todayWork.workingNow,
-
-        orders: item.orders,
-
-        todayWork: item.todayWork,
-      };
-    });
-
-  const workingCount = detailedDrivers.filter(
-    (item) => item.workingNow,
-  ).length;
-
-  const notWorkingCount =
-    detailedDrivers.length - workingCount;
-
+  const workingCount = detailedDrivers.filter((item) => item.workingNow).length;
+  const notWorkingCount = detailedDrivers.length - workingCount;
   const inactiveCount = detailedDrivers.filter(
     (item) => !item.driver.isActive,
   ).length;
 
   const visibleDrivers = detailedDrivers.filter((item) => {
     if (filter === "working") return item.workingNow;
-
     if (filter === "notWorking") {
       return !item.workingNow;
     }
-
     return true;
   });
 
@@ -215,7 +175,6 @@ export default function DashboardPage() {
               <h2 className="text-2xl font-black text-[#07393C]">
                 {t("supervisor.dashboard", "Dashboard")}
               </h2>
-
               <p className="mt-1 text-sm text-[#667577]">
                 {t(
                   "supervisor.dashboardDescription",
@@ -259,31 +218,26 @@ export default function DashboardPage() {
                 <StatCard
                   label={t("supervisor.totalDrivers", "Total Drivers")}
                   value={detailedDrivers.length}
-               
                   icon={<Users size={20} />}
                 />
 
                 <StatCard
                   label={t("supervisor.workingNow", "Working Now")}
                   value={workingCount}
-                
                   icon={<Activity size={20} />}
                 />
 
                 <StatCard
                   label={t("supervisor.deliveredToday", "Delivered Today")}
                   value={stats?.stats.today.orders.delivered ?? 0}
-              
                   icon={<PackageCheck size={20} />}
                 />
 
                 <StatCard
                   label={t("supervisor.hoursToday", "Hours Today")}
                   value={
-                    stats?.stats.today.work.totalHours?.toFixed(1) ??
-                    "0.0"
+                    stats?.stats.today.work.totalHours?.toFixed(1) ?? "0.0"
                   }
-               
                   icon={<Clock3 size={20} />}
                 />
               </section>
@@ -310,7 +264,6 @@ export default function DashboardPage() {
                     className="flex items-center gap-2 rounded-xl bg-[#07393C] px-2 py-2 text-xs font-bold text-white transition hover:bg-[#2C666E]"
                   >
                     <Plus size={15} />
-
                     {t("drivers.createDriver", "Create Driver")}
                   </button>
                 </div>
@@ -382,10 +335,7 @@ export default function DashboardPage() {
                     })
                   ) : (
                     <div className="p-10 text-center text-sm text-[#667577]">
-                      {t(
-                        "supervisor.noDrivers",
-                        "No drivers found",
-                      )}
+                      {t("supervisor.noDrivers", "No drivers found")}
                     </div>
                   )}
                 </div>
@@ -624,10 +574,7 @@ function DriverMetric({
       <div className="truncate text-[10px] font-semibold text-[#667577]">
         {label}
       </div>
-
-      <div className="truncate text-sm font-black text-[#07393C]">
-        {value}
-      </div>
+      <div className="truncate text-sm font-black text-[#07393C]">{value}</div>
     </div>
   );
 }
@@ -645,14 +592,9 @@ function StatusRow({
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
-        <span className="text-xs font-semibold text-[#667577]">
-          {label}
-        </span>
+        <span className="text-xs font-semibold text-[#667577]">{label}</span>
       </div>
-
-      <span className="text-sm font-black text-[#07393C]">
-        {value}
-      </span>
+      <span className="text-sm font-black text-[#07393C]">{value}</span>
     </div>
   );
 }

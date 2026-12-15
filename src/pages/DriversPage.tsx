@@ -1,11 +1,5 @@
-
 import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Plus,
@@ -25,31 +19,12 @@ import {
 
 import { useTranslation } from "react-i18next";
 import { DriverOrderHistory } from "../components/drivers/DriverOrderHistory";
-
-import {
-  getMyDrivers,
-  updateDriverStatus,
-} from "../api/driverApi";
-
-import {
-  DashboardSidebar,
-} from "../components/dashboard/DashboardSidebar";
-
-import {
-  DashboardHeader,
-} from "../components/dashboard/DashboardHeader";
-
-import {
-  DriverFormModal,
-} from "../components/drivers/DriverFormModal";
-
-import {
-  DriverRow,
-} from "../components/drivers/DriverRow";
-
-import type {
-  Driver,
-} from "../types/driver";
+import { getMyDrivers, updateDriverStatus } from "../api/driverApi";
+import { DashboardSidebar } from "../components/dashboard/DashboardSidebar";
+import { DashboardHeader } from "../components/dashboard/DashboardHeader";
+import { DriverFormModal } from "../components/drivers/DriverFormModal";
+import { DriverRow } from "../components/drivers/DriverRow";
+import type { Driver } from "../types/driver";
 
 type DetailedDriver = Driver & {
   vehiclePlateNumber?: string | null;
@@ -63,25 +38,51 @@ type DetailedDriver = Driver & {
 };
 
 const PLATE_LATIN = [
-  "A", "B", "J", "D", "R", "S", "X", "T",
-  "E", "G", "K", "L", "Z", "N", "H", "U", "V",
+  "A",
+  "B",
+  "J",
+  "D",
+  "R",
+  "S",
+  "X",
+  "T",
+  "E",
+  "G",
+  "K",
+  "L",
+  "Z",
+  "N",
+  "H",
+  "U",
+  "V",
 ];
 
 const PLATE_ARABIC = [
-  "أ", "ب", "ح", "د", "ر", "س", "ص", "ط",
-  "ع", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ي",
+  "أ",
+  "ب",
+  "ح",
+  "د",
+  "ر",
+  "س",
+  "ص",
+  "ط",
+  "ع",
+  "ق",
+  "ك",
+  "ل",
+  "م",
+  "ن",
+  "هـ",
+  "و",
+  "ي",
 ];
 
 const LATIN_TO_ARABIC = Object.fromEntries(
-  PLATE_LATIN.map((value, index) => [
-    value,
-    PLATE_ARABIC[index],
-  ]),
+  PLATE_LATIN.map((value, index) => [value, PLATE_ARABIC[index]]),
 );
 
 function englishPlate(value: string) {
-  return [...value.toUpperCase().replace(/[\s-]/g, "")]
-    .join(" ");
+  return [...value.toUpperCase().replace(/[\s-]/g, "")].join(" ");
 }
 
 function arabicPlate(value: string) {
@@ -113,49 +114,41 @@ function normalizeWhatsAppPhone(phone: string) {
 
 export default function DriversPage() {
   const { t } = useTranslation();
-
   const [drivers, setDrivers] = useState<DetailedDriver[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
   const [createVisible, setCreateVisible] = useState(false);
-  const [editingDriver, setEditingDriver] = useState<Driver | null>(
-    null,
+  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+
+  const [expandedDriverId, setExpandedDriverId] = useState<string | null>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const loadDrivers = useCallback(
+    async (silent = false) => {
+      try {
+        setError(null);
+        if (!silent) setIsLoading(true);
+
+        const response = await getMyDrivers();
+
+        setDrivers(response.drivers ?? []);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("drivers.loadFailed", "Unable to load drivers"),
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t],
   );
-
-  const [expandedDriverId, setExpandedDriverId] = useState<
-    string | null
-  >(null);
-
-  const [updatingStatusId, setUpdatingStatusId] = useState<
-    string | null
-  >(null);
-
-  const loadDrivers = useCallback(async (silent = false) => {
-    try {
-      setError(null);
-      if (!silent) setIsLoading(true);
-
-      const response = await getMyDrivers();
-
-      setDrivers(response.drivers ?? []);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("drivers.loadFailed", "Unable to load drivers"),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t]);
 
   useEffect(() => {
     void loadDrivers();
   }, [loadDrivers]);
 
-  // Real-time: driver started / ended a shift.
   useSupervisorLiveRefresh(() => loadDrivers(true), { orders: false });
 
   const filteredDrivers = useMemo(() => {
@@ -173,7 +166,9 @@ export default function DriversPage() {
         driver.vehiclePlateNumber,
         driver.accommodation?.address,
       ].some((value) =>
-        String(value ?? "").toLowerCase().includes(query),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(query),
       ),
     );
   }, [drivers, search]);
@@ -182,9 +177,7 @@ export default function DriversPage() {
     (driver) => driver.workStatus === "working",
   ).length;
 
-  const activeCount = drivers.filter(
-    (driver) => driver.isActive,
-  ).length;
+  const activeCount = drivers.filter((driver) => driver.isActive).length;
 
   async function handleToggleStatus(driver: Driver) {
     const driverId = driver._id ?? driver.id;
@@ -206,10 +199,7 @@ export default function DriversPage() {
       setUpdatingStatusId(driverId);
       setError(null);
 
-      const response = await updateDriverStatus(
-        driverId,
-        !driver.isActive,
-      );
+      const response = await updateDriverStatus(driverId, !driver.isActive);
 
       setDrivers((current) =>
         current.map((item) =>
@@ -230,9 +220,7 @@ export default function DriversPage() {
   }
 
   function toggleDetails(driverId: string) {
-    setExpandedDriverId((current) =>
-      current === driverId ? null : driverId,
-    );
+    setExpandedDriverId((current) => (current === driverId ? null : driverId));
   }
 
   return (
@@ -336,10 +324,7 @@ export default function DriversPage() {
               </div>
             ) : filteredDrivers.length === 0 ? (
               <div className="p-12 text-center">
-                <Users
-                  size={28}
-                  className="mx-auto text-[#9AA8AA]"
-                />
+                <Users size={28} className="mx-auto text-[#9AA8AA]" />
 
                 <p className="mt-3 text-sm font-bold text-[#07393C]">
                   {t("supervisor.noDrivers", "No drivers found")}
@@ -347,47 +332,49 @@ export default function DriversPage() {
               </div>
             ) : (
               <div className="divide-y divide-[#EDF0F0]">
-             {filteredDrivers.map((driver) => {
-  const driverId = driver._id ?? driver.id ?? "";
-  const expanded = expandedDriverId === driverId;
+                {filteredDrivers.map((driver) => {
+                  const driverId = driver._id ?? driver.id ?? "";
+                  const expanded = expandedDriverId === driverId;
 
-  return (
-    <div key={driverId} className="flex w-full flex-col">
-      {/* Compact row */}
-      <div className="flex items-center gap-3 px-4 py-2 transition hover:bg-[#F8FAFA]">
-        <div className="min-w-0 flex-1">
-          <DriverRow
-            driver={driver}
-            isUpdatingStatus={updatingStatusId === driverId}
-            onEdit={() => setEditingDriver(driver)}
-            onToggleStatus={() => void handleToggleStatus(driver)}
-          />
-        </div>
+                  return (
+                    <div key={driverId} className="flex w-full flex-col">
+                      {/* Compact row */}
+                      <div className="flex items-center gap-3 px-4 py-2 transition hover:bg-[#F8FAFA]">
+                        <div className="min-w-0 flex-1">
+                          <DriverRow
+                            driver={driver}
+                            isUpdatingStatus={updatingStatusId === driverId}
+                            onEdit={() => setEditingDriver(driver)}
+                            onToggleStatus={() =>
+                              void handleToggleStatus(driver)
+                            }
+                          />
+                        </div>
 
-        <button
-          type="button"
-          disabled={!driverId}
-          onClick={() => toggleDetails(driverId)}
-          aria-expanded={expanded}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#D6DEDE] bg-[#F8FAFA] px-2.5 py-1.5 text-xs font-bold text-[#07393C] transition hover:bg-[#F0EDEE] disabled:opacity-50"
-        >
-          {expanded
-            ? t("drivers.hideDetails", "Hide Details")
-            : t("drivers.viewDetails", "View Details")}
+                        <button
+                          type="button"
+                          disabled={!driverId}
+                          onClick={() => toggleDetails(driverId)}
+                          aria-expanded={expanded}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#D6DEDE] bg-[#F8FAFA] px-2.5 py-1.5 text-xs font-bold text-[#07393C] transition hover:bg-[#F0EDEE] disabled:opacity-50"
+                        >
+                          {expanded
+                            ? t("drivers.hideDetails", "Hide Details")
+                            : t("drivers.viewDetails", "View Details")}
 
-          {expanded ? (
-            <ChevronUp size={14} />
-          ) : (
-            <ChevronDown size={14} />
-          )}
-        </button>
-      </div>
+                          {expanded ? (
+                            <ChevronUp size={14} />
+                          ) : (
+                            <ChevronDown size={14} />
+                          )}
+                        </button>
+                      </div>
 
-      {/* Details open below the row */}
-      {expanded && <DriverDetailsPanel driver={driver} />}
-    </div>
-  );
-})}
+                      {/* Details open below the row */}
+                      {expanded && <DriverDetailsPanel driver={driver} />}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -416,15 +403,10 @@ export default function DriversPage() {
   );
 }
 
-function DriverDetailsPanel({
-  driver,
-}: {
-  driver: DetailedDriver;
-}) {
+function DriverDetailsPanel({ driver }: { driver: DetailedDriver }) {
   const { t } = useTranslation();
 
-  const coordinates =
-    driver.accommodation?.location?.coordinates;
+  const coordinates = driver.accommodation?.location?.coordinates;
 
   const plate = driver.vehiclePlateNumber ?? "";
 
@@ -445,8 +427,7 @@ function DriverDetailsPanel({
   const phone = driver.phone?.trim();
 
   const mapsUrl =
-    coordinates?.length === 2 &&
-    coordinates.every(Number.isFinite)
+    coordinates?.length === 2 && coordinates.every(Number.isFinite)
       ? `https://www.google.com/maps?q=${coordinates[1]},${coordinates[0]}`
       : null;
 
@@ -461,9 +442,7 @@ function DriverDetailsPanel({
               {t("drivers.information", "Driver Information")}
             </h3>
 
-            <p className="mt-1 text-xs text-[#667577]">
-              {driver.name}
-            </p>
+            <p className="mt-1 text-xs text-[#667577]">{driver.name}</p>
           </div>
         </div>
 
@@ -519,17 +498,11 @@ function DriverDetailsPanel({
         {/* Accommodation */}
         <div className="mt-5 rounded-xl border border-[#D6DEDE] bg-[#F8FAFA] p-4">
           <div className="flex items-start gap-3">
-            <MapPin
-              size={18}
-              className="mt-0.5 shrink-0 text-[#2C666E]"
-            />
+            <MapPin size={18} className="mt-0.5 shrink-0 text-[#2C666E]" />
 
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-[#667577]">
-                {t(
-                  "drivers.accommodation",
-                  "Accommodation Location",
-                )}
+                {t("drivers.accommodation", "Accommodation Location")}
               </p>
 
               <p className="mt-2 wrap-break-word text-sm font-bold text-[#07393C]">
@@ -538,9 +511,8 @@ function DriverDetailsPanel({
 
               {coordinates?.length === 2 && (
                 <p className="mt-2 text-xs text-[#667577]">
-                  {coordinates[1].toFixed(6)},{" "}
-                  {coordinates[0].toFixed(6)}
-                  {" "}(lat, lng)
+                  {coordinates[1].toFixed(6)}, {coordinates[0].toFixed(6)} (lat,
+                  lng)
                 </p>
               )}
 
@@ -581,7 +553,10 @@ function DriverDetailsPanel({
           </div>
         )}
       </div>
-      <DriverOrderHistory driverId={driver._id ?? driver.id ?? ""} className="mt-4" />
+      <DriverOrderHistory
+        driverId={driver._id ?? driver.id ?? ""}
+        className="mt-4"
+      />
     </div>
   );
 }
@@ -609,23 +584,11 @@ function DetailItem({
   );
 }
 
-function SummaryCard({
-  label,
-  value,
-}: {
-  label: string;
-  value: number;
-}) {
+function SummaryCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm flex flex-row gap-3">
-     
-
-      <p className=" text-3xl font-black text-[#07393C]">
-        {value}
-      </p>
-       <p className="text-xs font-semibold text-[#667577]">
-        {label}
-      </p>
+      <p className=" text-3xl font-black text-[#07393C]">{value}</p>
+      <p className="text-xs font-semibold text-[#667577]">{label}</p>
     </div>
   );
 }

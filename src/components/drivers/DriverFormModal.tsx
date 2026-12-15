@@ -48,20 +48,15 @@ export function DriverFormModal({
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
   const [vehicleType, setVehicleType] = useState<VehicleType>("car");
   const [plateNumber, setPlateNumber] = useState("");
-
   const [accommodationAddress, setAccommodationAddress] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
-
   const [profileFile, setProfileFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const isEditing = Boolean(driver);
 
   // Fill / reset the form when the modal opens
@@ -74,7 +69,6 @@ export function DriverFormModal({
     setPhone(driver?.phone ?? "");
     setPassword("");
     setShowPassword(false);
-
     setVehicleType(driver?.vehicleType ?? "car");
     setPlateNumber(driver?.vehiclePlateNumber ?? "");
 
@@ -83,7 +77,6 @@ export function DriverFormModal({
     setAccommodationAddress(driver?.accommodation?.address ?? "");
     setLongitude(coords ? String(coords[0]) : "");
     setLatitude(coords ? String(coords[1]) : "");
-
     setProfileFile(null);
     setPreviewUrl(driver?.profilePicture?.url ?? null);
     setError(null);
@@ -239,7 +232,6 @@ export function DriverFormModal({
           profilePictureFile: profileFile,
         });
       }
-
       onSaved();
     } catch (err) {
       setError(getApiError(err));
@@ -449,9 +441,7 @@ export function DriverFormModal({
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="flex h-full w-10 items-center justify-center text-[#667577] hover:text-[#07393C]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -598,11 +588,7 @@ function VehicleButton({
 }
 
 function getApiError(error: unknown) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "response" in error
-  ) {
+  if (typeof error === "object" && error !== null && "response" in error) {
     const axiosError = error as {
       response?: { data?: { message?: string } };
     };

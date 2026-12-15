@@ -8,18 +8,12 @@ i18n.use(initReactI18next).init({
   compatibilityJSON: "v4",
 
   resources: {
-    ar: {
-      translation: ar,
-    },
-
-    en: {
-      translation: en,
-    },
+    ar: { translation: ar },
+    en: { translation: en },
   },
 
   lng: "ar",
   fallbackLng: "ar",
-
   interpolation: {
     escapeValue: false,
   },

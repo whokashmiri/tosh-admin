@@ -40,7 +40,6 @@ export function getErrorMessage(
     if (error.response.status >= 500) {
       return "Server error. Please try again.";
     }
-
     return fallback;
   }
 
@@ -51,7 +50,6 @@ export function getErrorMessage(
   if (typeof error === "string") {
     return error;
   }
-
   return fallback;
 }
 
@@ -59,7 +57,6 @@ export function getErrorStatus(error: unknown) {
   if (axios.isAxiosError(error)) {
     return error.response?.status ?? null;
   }
-
   return null;
 }
 

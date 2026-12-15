@@ -10,29 +10,13 @@ import {
 } from "../socket/socket";
 
 interface Options {
-  /* Refresh on shift start / end (default true). */
   shifts?: boolean;
-
-  /* Refresh on order pickup / delivery / cancel (default true). */
   orders?: boolean;
-
-  /* Called immediately for each shift event, before the debounced refresh. */
   onShiftUpdate?: (update: DriverShiftUpdate) => void;
-
-  /* Called immediately for each order event, before the debounced refresh. */
   onOrderUpdate?: (update: DriverOrderUpdate) => void;
-
   debounceMs?: number;
 }
 
-/*
- * SUPERVISOR: keep a page in sync in real time.
- *
- * Listens on the shared socket for driver shift / order
- * events and calls `refresh` (debounced, so bursts such as
- * the midnight auto-close trigger one reload). Also resyncs
- * after reconnecting, since events may have been missed.
- */
 export function useSupervisorLiveRefresh(
   refresh: () => unknown,
   {
@@ -55,10 +39,8 @@ export function useSupervisorLiveRefresh(
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
-
     const schedule = (delay = debounceMs) => {
       if (timer) clearTimeout(timer);
-
       timer = setTimeout(() => {
         timer = null;
         if (active) void refreshRef.current();
@@ -92,12 +74,9 @@ export function useSupervisorLiveRefresh(
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
-
       removeShift();
       removeOrder();
       removeConnect();
-
-      // Shared socket: do not disconnect here.
     };
   }, [shifts, orders, debounceMs]);
 }

@@ -1,4 +1,3 @@
-
 import {
   type ActiveShiftResponse,
   type ShiftResponse,
@@ -8,33 +7,22 @@ import {
 import { api } from "./client";
 
 export async function getActiveShift() {
-  const response = await api.get<ActiveShiftResponse>(
-    "/shifts/active",
-  );
+  const response = await api.get<ActiveShiftResponse>("/shifts/active");
 
   return response.data;
 }
 
 export async function getMyShifts() {
-  const response = await api.get<ShiftsResponse>(
-    "/shifts/my",
-  );
-
+  const response = await api.get<ShiftsResponse>("/shifts/my");
   return response.data;
 }
 
 export async function startShift() {
-  const response = await api.post<ShiftResponse>(
-    "/shifts/start",
-  );
-
+  const response = await api.post<ShiftResponse>("/shifts/start");
   return response.data;
 }
 
 export async function endShift() {
-  const response = await api.post<ShiftResponse>(
-    "/shifts/end",
-  );
-
+  const response = await api.post<ShiftResponse>("/shifts/end");
   return response.data;
 }

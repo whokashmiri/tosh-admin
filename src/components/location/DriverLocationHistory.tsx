@@ -1,19 +1,10 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  MapPin,
-} from "lucide-react";
+import { MapPin } from "lucide-react";
 
-import {
-  getDriverShiftLocationHistory,
-} from "../../api/locationApi";
+import { getDriverShiftLocationHistory } from "../../api/locationApi";
 
-import type {
-  LocationHistoryPoint,
-} from "../../types/location";
+import type { LocationHistoryPoint } from "../../types/location";
 
 export function DriverLocationHistory({
   driverId,
@@ -22,74 +13,38 @@ export function DriverLocationHistory({
   driverId: string;
   shiftId: string;
 }) {
-  const [
-    locations,
-    setLocations,
-  ] =
-    useState<LocationHistoryPoint[]>(
-      [],
-    );
+  const [locations, setLocations] = useState<LocationHistoryPoint[]>([]);
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [
-    error,
-    setError,
-  ] =
-    useState<string | null>(
-      null,
-    );
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const load =
-      async () => {
-        try {
-          setLoading(
-            true,
-          );
+    const load = async () => {
+      try {
+        setLoading(true);
 
-          setError(
-            null,
-          );
+        setError(null);
 
-          const response =
-            await getDriverShiftLocationHistory(
-              driverId,
-              shiftId,
-            );
+        const response = await getDriverShiftLocationHistory(driverId, shiftId);
 
-          setLocations(
-            response.locations ??
-              [],
-          );
-        } catch (
-          error
-        ) {
-          setError(
-            error instanceof Error
-              ? error.message
-              : "Unable to load location history",
-          );
-        } finally {
-          setLoading(
-            false,
-          );
-        }
-      };
+        setLocations(response.locations ?? []);
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load location history",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
     void load();
-  }, [
-    driverId,
-    shiftId,
-  ]);
+  }, [driverId, shiftId]);
 
   if (loading) {
-    return (
-      <div className="h-32 animate-pulse rounded-2xl bg-[#F0EDEE]" />
-    );
+    return <div className="h-32 animate-pulse rounded-2xl bg-[#F0EDEE]" />;
   }
 
   if (error) {
@@ -113,51 +68,29 @@ export function DriverLocationHistory({
       </div>
 
       <div className="max-h-80 overflow-y-auto">
-        {locations.map(
-          (
-            location,
-            index,
-          ) => (
-            <div
-              key={
-                location._id ??
-                `${location.recordedAt}-${index}`
-              }
-              className="flex gap-3 border-b border-[#EDF0F0] p-4 last:border-b-0"
-            >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
-                <MapPin
-                  size={14}
-                />
+        {locations.map((location, index) => (
+          <div
+            key={location._id ?? `${location.recordedAt}-${index}`}
+            className="flex gap-3 border-b border-[#EDF0F0] p-4 last:border-b-0"
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
+              <MapPin size={14} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-[#07393C]">
+                {Number(location.latitude).toFixed(5)},{" "}
+                {Number(location.longitude).toFixed(5)}
               </div>
 
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[#07393C]">
-                  {Number(
-                    location.latitude,
-                  ).toFixed(
-                    5,
-                  )}
-                  ,{" "}
-                  {Number(
-                    location.longitude,
-                  ).toFixed(
-                    5,
-                  )}
-                </div>
-
-                <div className="mt-1 text-[10px] text-[#667577]">
-                  {new Date(
-                    location.recordedAt,
-                  ).toLocaleString()}
-                </div>
+              <div className="mt-1 text-[10px] text-[#667577]">
+                {new Date(location.recordedAt).toLocaleString()}
               </div>
             </div>
-          ),
-        )}
+          </div>
+        ))}
 
-        {locations.length ===
-          0 && (
+        {locations.length === 0 && (
           <div className="p-8 text-center text-xs text-[#667577]">
             No location history for this shift.
           </div>

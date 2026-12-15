@@ -1,22 +1,11 @@
-import {
-  Bike,
-  Car,
-  Pencil,
-  PersonStanding,
-  Phone,
-} from "lucide-react";
+import { Bike, Car, Pencil, PersonStanding, Phone } from "lucide-react";
 
-import type {
-  Driver,
-} from "../../types/driver";
+import type { Driver } from "../../types/driver";
 
 type DriverRowProps = {
   driver: Driver;
-
   isUpdatingStatus: boolean;
-
   onEdit: () => void;
-
   onToggleStatus: () => void;
 };
 
@@ -26,74 +15,49 @@ export function DriverRow({
   onEdit,
   onToggleStatus,
 }: DriverRowProps) {
-  const isWorking =
-    driver.workStatus ===
-    "working";
+  const isWorking = driver.workStatus === "working";
 
   return (
     <div className="flex flex-col gap-4 px-2 transition hover:bg-[#FAFBFB] lg:flex-row lg:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#D6DEDE] bg-[#F0EDEE]">
-          {driver.profilePicture
-            ?.url ? (
+          {driver.profilePicture?.url ? (
             <img
-              src={
-                driver
-                  .profilePicture
-                  .url
-              }
-              alt={
-                driver.name
-              }
+              src={driver.profilePicture.url}
+              alt={driver.name}
               className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-sm font-black text-[#07393C]">
-              {driver.name
-                ?.trim()
-                .charAt(0)
-                .toUpperCase() ||
-                "D"}
+              {driver.name?.trim().charAt(0).toUpperCase() || "D"}
             </div>
           )}
         </div>
 
         <div className="min-w-0">
           <div className="truncate text-sm font-black text-[#0A090C]">
-            {driver.shortName ||
-              driver.name}
+            {driver.shortName || driver.name}
           </div>
-<div className="min-w-0 flex flex-row gap-3">
-          {driver.shortName && (
-            <div className="mt-0.5 truncate text-xs text-[#667577]">
-              {driver.name}
-            </div>
-          )}
+          <div className="min-w-0 flex flex-row gap-3">
+            {driver.shortName && (
+              <div className="mt-0.5 truncate text-xs text-[#667577]">
+                {driver.name}
+              </div>
+            )}
 
-<div className="mt-1 text-xs text-[#8A989A] flex flex-row gap-3.5 ">
-          
-            <Phone size={15}/>
-            <h1>
- {driver.phone ||
-              driver.iqamaId}
-            </h1>
-           
-          
-          </div>
+            <div className="mt-1 text-xs text-[#8A989A] flex flex-row gap-3.5 ">
+              <Phone size={15} />
+              <h1>{driver.phone || driver.iqamaId}</h1>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="flex min-w-27.5 items-center gap-2">
-        <VehicleIcon
-          type={
-            driver.vehicleType
-          }
-        />
+        <VehicleIcon type={driver.vehicleType} />
 
         <span className="text-xs font-semibold capitalize text-[#667577]">
-          {driver.vehicleType ??
-            "Walking"}
+          {driver.vehicleType ?? "Walking"}
         </span>
       </div>
 
@@ -107,9 +71,7 @@ export function DriverRow({
               : "bg-slate-100 text-slate-500",
           ].join(" ")}
         >
-          {isWorking
-            ? "Working"
-            : "Not Working"}
+          {isWorking ? "Working" : "Not Working"}
         </span>
       </div>
 
@@ -123,18 +85,14 @@ export function DriverRow({
               : "bg-red-50 text-red-700",
           ].join(" ")}
         >
-          {driver.isActive
-            ? "Active"
-            : "Inactive"}
+          {driver.isActive ? "Active" : "Inactive"}
         </span>
       </div>
 
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={
-            onEdit
-          }
+          onClick={onEdit}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6DEDE] text-[#07393C] transition hover:bg-[#F0EDEE]"
         >
           <Pencil size={15} />
@@ -142,12 +100,8 @@ export function DriverRow({
 
         <button
           type="button"
-          disabled={
-            isUpdatingStatus
-          }
-          onClick={
-            onToggleStatus
-          }
+          disabled={isUpdatingStatus}
+          onClick={onToggleStatus}
           className={[
             "h-9 rounded-lg px-3 text-xs font-bold transition",
 
@@ -155,9 +109,7 @@ export function DriverRow({
               ? "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
               : "bg-[#07393C] text-white hover:bg-[#2C666E]",
 
-            isUpdatingStatus
-              ? "cursor-not-allowed opacity-50"
-              : "",
+            isUpdatingStatus ? "cursor-not-allowed opacity-50" : "",
           ].join(" ")}
         >
           {isUpdatingStatus
@@ -171,42 +123,14 @@ export function DriverRow({
   );
 }
 
-function VehicleIcon({
-  type,
-}: {
-  type?:
-    | "car"
-    | "bike"
-    | null;
-}) {
-  if (
-    type ===
-    "car"
-  ) {
-    return (
-      <Car
-        size={16}
-        className="text-[#2C666E]"
-      />
-    );
+function VehicleIcon({ type }: { type?: "car" | "bike" | null }) {
+  if (type === "car") {
+    return <Car size={16} className="text-[#2C666E]" />;
   }
 
-  if (
-    type ===
-    "bike"
-  ) {
-    return (
-      <Bike
-        size={16}
-        className="text-[#2C666E]"
-      />
-    );
+  if (type === "bike") {
+    return <Bike size={16} className="text-[#2C666E]" />;
   }
 
-  return (
-    <PersonStanding
-      size={16}
-      className="text-[#667577]"
-    />
-  );
+  return <PersonStanding size={16} className="text-[#667577]" />;
 }

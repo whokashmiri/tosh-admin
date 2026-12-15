@@ -1,4 +1,3 @@
-
 import type {
   DriverLocationResponse,
   DriverShiftLocationHistoryResponse,
@@ -16,7 +15,6 @@ export async function getMyDriversLocations(signal?: AbortSignal) {
     "/locations/drivers",
     { signal },
   );
-
   return response.data;
 }
 
@@ -31,28 +29,17 @@ export async function getDriverLocation(
     `/locations/drivers/${encodeURIComponent(driverId)}`,
     { signal },
   );
-
   return response.data;
 }
 
-/**
- * Legacy endpoint.
- *
- * The current backend returns HTTP 410 because
- * shift location history is no longer stored.
- *
- * Keep this only for compatibility with existing imports.
- */
 export async function getDriverShiftLocationHistory(
   driverId: string,
   shiftId: string,
   signal?: AbortSignal,
 ) {
-  const response =
-    await api.get<DriverShiftLocationHistoryResponse>(
-      `/locations/drivers/${encodeURIComponent(driverId)}/shifts/${encodeURIComponent(shiftId)}/history`,
-      { signal },
-    );
-
+  const response = await api.get<DriverShiftLocationHistoryResponse>(
+    `/locations/drivers/${encodeURIComponent(driverId)}/shifts/${encodeURIComponent(shiftId)}/history`,
+    { signal },
+  );
   return response.data;
 }
