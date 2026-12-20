@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-
 import { MapPin } from "lucide-react";
-
 import { getDriverShiftLocationHistory } from "../../api/locationApi";
-
 import type { LocationHistoryPoint } from "../../types/location";
 
 export function DriverLocationHistory({
@@ -14,20 +11,15 @@ export function DriverLocationHistory({
   shiftId: string;
 }) {
   const [locations, setLocations] = useState<LocationHistoryPoint[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
       try {
         setLoading(true);
-
         setError(null);
-
         const response = await getDriverShiftLocationHistory(driverId, shiftId);
-
         setLocations(response.locations ?? []);
       } catch (error) {
         setError(
