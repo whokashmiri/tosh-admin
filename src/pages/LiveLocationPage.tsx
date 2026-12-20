@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
-
 import { getMyDriversLocations } from "../api/locationApi";
 import { getMyDrivers } from "../api/driverApi";
 
@@ -36,7 +35,6 @@ import {
 
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardSidebar } from "../components/dashboard/DashboardSidebar";
-
 import type { Driver } from "../types/driver";
 import type {
   DriverLiveLocationUpdate,
@@ -52,7 +50,6 @@ const DEFAULT_CENTER = {
 function createDriverIcon(item: LocationWithDriver, selected: boolean) {
   const active = item.isWorking && item.fresh;
   const name = item.driver?.shortName || item.driver?.name || "Driver";
-
   const phone = item.driver?.phone || "-";
   const vehicle = item.driver?.vehicleType || "walking";
   const picture = item.driver?.profilePicture?.url;
@@ -156,7 +153,6 @@ function MapInstance({
 }
 
 const LOCATION_FRESH_MS = 2 * 60 * 1000;
-
 const REST_REFRESH_MS = 30000;
 
 type LocationWithDriver = {
@@ -172,7 +168,6 @@ function getDriverId(location: DriverLocation): string | null {
   if (typeof location.driver === "string") {
     return location.driver;
   }
-
   return location.driver?._id ?? location.driver?.id ?? null;
 }
 
@@ -183,15 +178,12 @@ function getLocationDriver(location: DriverLocation) {
 
 function getTime(value?: string | null): number | null {
   if (!value) return null;
-
   const time = new Date(value).getTime();
-
   return Number.isFinite(time) ? time : null;
 }
 
 function isFresh(value: string | null | undefined, now: number) {
   const time = getTime(value);
-
   return (
     time !== null && time <= now + 30000 && now - time <= LOCATION_FRESH_MS
   );
