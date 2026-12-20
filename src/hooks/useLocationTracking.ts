@@ -15,13 +15,9 @@ type UseLocationTrackingOptions = {
 export type BrowserLocation = {
   latitude: number;
   longitude: number;
-
   accuracy: number | null;
-
   speed: number | null;
-
   heading: number | null;
-
   timestamp: number;
 };
 
@@ -49,11 +45,8 @@ export function useLocationTracking({
     }
 
     sendingRef.current = false;
-
     startingRef.current = false;
-
     lastSentAtRef.current = 0;
-
     lastSentLocationRef.current = null;
 
     setIsTracking(false);
@@ -61,12 +54,7 @@ export function useLocationTracking({
   const shouldSendLocation = useCallback(
     (location: BrowserLocation) => {
       const now = Date.now();
-
       const previous = lastSentLocationRef.current;
-
-      /*
-       * Always send first point.
-       */
       if (!previous) {
         return true;
       }
@@ -103,20 +91,14 @@ export function useLocationTracking({
 
         await emitDriverLocation({
           latitude: location.latitude,
-
           longitude: location.longitude,
-
           accuracy: location.accuracy,
-
           speed: location.speed,
-
           heading: location.heading,
         });
 
         lastSentAtRef.current = Date.now();
-
         lastSentLocationRef.current = location;
-
         setError(null);
       } catch (error) {
         setError(getLocationErrorMessage(error, "Unable to send location"));
@@ -276,13 +258,9 @@ function calculateDistanceMeters(
   longitude2: number,
 ) {
   const earthRadius = 6371000;
-
   const latitudeDifference = degreesToRadians(latitude2 - latitude1);
-
   const longitudeDifference = degreesToRadians(longitude2 - longitude1);
-
   const firstLatitude = degreesToRadians(latitude1);
-
   const secondLatitude = degreesToRadians(latitude2);
 
   const a =
@@ -292,7 +270,6 @@ function calculateDistanceMeters(
       Math.sin(longitudeDifference / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
   return earthRadius * c;
 }
 

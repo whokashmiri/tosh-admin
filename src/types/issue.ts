@@ -13,6 +13,13 @@ export interface IssueAttachment {
   resourceType: "image" | "video";
 }
 
+export interface IssueVoiceNote {
+  url: string;
+  publicId: string;
+  /** Seconds */
+  duration: number | null;
+}
+
 export interface IssueReporter {
   _id: string;
   name?: string;
@@ -30,6 +37,7 @@ export interface Issue {
   category: IssueCategory;
   description: string;
   attachments: IssueAttachment[];
+  voiceNote?: IssueVoiceNote | null;
   createdAt: string;
   updatedAt: string;
 }

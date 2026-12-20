@@ -131,6 +131,5 @@ function VehicleIcon({ type }: { type?: "car" | "bike" | null }) {
   if (type === "bike") {
     return <Bike size={16} className="text-[#2C666E]" />;
   }
-
   return <PersonStanding size={16} className="text-[#667577]" />;
 }

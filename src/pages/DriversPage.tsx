@@ -120,7 +120,6 @@ export default function DriversPage() {
   const [error, setError] = useState<string | null>(null);
   const [createVisible, setCreateVisible] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
-
   const [expandedDriverId, setExpandedDriverId] = useState<string | null>(null);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const loadDrivers = useCallback(
@@ -128,9 +127,7 @@ export default function DriversPage() {
       try {
         setError(null);
         if (!silent) setIsLoading(true);
-
         const response = await getMyDrivers();
-
         setDrivers(response.drivers ?? []);
       } catch (err) {
         setError(
@@ -181,9 +178,7 @@ export default function DriversPage() {
 
   async function handleToggleStatus(driver: Driver) {
     const driverId = driver._id ?? driver.id;
-
     if (!driverId) return;
-
     if (driver.isActive) {
       const confirmed = window.confirm(
         t(
@@ -198,9 +193,7 @@ export default function DriversPage() {
     try {
       setUpdatingStatusId(driverId);
       setError(null);
-
       const response = await updateDriverStatus(driverId, !driver.isActive);
-
       setDrivers((current) =>
         current.map((item) =>
           (item._id ?? item.id) === driverId
@@ -405,9 +398,7 @@ export default function DriversPage() {
 
 function DriverDetailsPanel({ driver }: { driver: DetailedDriver }) {
   const { t } = useTranslation();
-
   const coordinates = driver.accommodation?.location?.coordinates;
-
   const plate = driver.vehiclePlateNumber ?? "";
 
   const vehicleLabel =

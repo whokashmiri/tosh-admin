@@ -22,29 +22,15 @@ export async function getSupervisorOrders(params: SupervisorOrdersQuery = {}) {
 
         limit: params.limit ?? 10,
 
-        ...(params.driverId
-          ? {
-              driverId: params.driverId,
-            }
-          : {}),
+        ...(params.driverId ? { driverId: params.driverId } : {}),
 
         ...(params.status && params.status !== "all"
-          ? {
-              status: params.status,
-            }
+          ? { status: params.status }
           : {}),
 
-        ...(params.from
-          ? {
-              from: params.from,
-            }
-          : {}),
+        ...(params.from ? { from: params.from } : {}),
 
-        ...(params.to
-          ? {
-              to: params.to,
-            }
-          : {}),
+        ...(params.to ? { to: params.to } : {}),
       },
     },
   );

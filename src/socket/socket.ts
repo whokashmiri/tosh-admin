@@ -11,7 +11,6 @@ import type {
 const SOCKET_URL = "https://driverhelp.167.71.231.64.nip.io";
 
 let socket: Socket | null = null;
-
 let connectingPromise: Promise<Socket> | null = null;
 
 const ACK_TIMEOUT_MS = 10000;
@@ -23,15 +22,11 @@ function createSocket(): Socket {
 
   const instance = io(SOCKET_URL, {
     autoConnect: false,
-
     transports: ["websocket"],
-
     reconnection: true,
     reconnectionAttempts: Infinity,
-
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,
-
     timeout: 20000,
   });
 
@@ -66,7 +61,6 @@ function createSocket(): Socket {
   });
 
   socket = instance;
-
   return instance;
 }
 
@@ -78,9 +72,6 @@ export function isSocketConnected(): boolean {
   return socket?.connected === true;
 }
 
-/**
- * Connect using the currently authenticated user.
- */
 export async function connectSocket(): Promise<Socket> {
   const instance = createSocket();
 
@@ -144,11 +135,8 @@ export async function connectSocket(): Promise<Socket> {
       };
 
       instance.once("connect", handleConnect);
-
       instance.once("connect_error", handleConnectError);
-
       instance.once("disconnect", handleDisconnect);
-
       instance.connect();
     });
   })();
@@ -214,9 +202,7 @@ export function onDriverLocationUpdate(
   callback: (update: DriverLiveLocationUpdate) => void,
 ): () => void {
   const instance = createSocket();
-
   instance.on("driver:location:update", callback);
-
   return () => {
     instance.off("driver:location:update", callback);
   };
@@ -224,9 +210,7 @@ export function onDriverLocationUpdate(
 
 export function onSocketConnect(callback: () => void): () => void {
   const instance = createSocket();
-
   instance.on("connect", callback);
-
   return () => {
     instance.off("connect", callback);
   };
@@ -297,10 +281,6 @@ export function onDriverOrderUpdate(
   };
 }
 
-/*
- * DRIVER <- BACKEND
- * Own shift changed on the server (e.g. midnight auto-close).
- */
 export function onMyShiftUpdate(
   callback: (update: DriverShiftUpdate) => void,
 ): () => void {

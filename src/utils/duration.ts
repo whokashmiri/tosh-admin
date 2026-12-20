@@ -43,9 +43,6 @@ export function formatDurationShort(seconds: number) {
     .join(":");
 }
 
-/**
- * Useful for active shift timer.
- */
 export function getElapsedSeconds(
   startedAt: string | Date,
   endedAt?: string | Date | null,

@@ -118,7 +118,6 @@ export function StatsExportModal({ drivers, onClose }: StatsExportModalProps) {
       } finally {
         setExporting(false);
       }
-
       return;
     }
 
@@ -302,7 +301,6 @@ export function StatsExportModal({ drivers, onClose }: StatsExportModalProps) {
             <div className="grid grid-cols-3 gap-2">
               {formatOptions.map((option) => (
                 <button
-                  key={option.value}
                   type="button"
                   onClick={() => {
                     setFormat(option.value);
@@ -471,7 +469,6 @@ function TargetInput({
         value={value}
         onChange={(event) => {
           const next = Number(event.target.value);
-
           onChange(Number.isFinite(next) && next >= 0 ? Math.round(next) : 0);
         }}
         className="w-full min-w-0 bg-transparent text-end text-xs font-black text-[#07393C] outline-none"

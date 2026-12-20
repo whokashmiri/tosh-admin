@@ -8,7 +8,6 @@ import { api } from "./client";
 
 export async function getActiveShift() {
   const response = await api.get<ActiveShiftResponse>("/shifts/active");
-
   return response.data;
 }
 

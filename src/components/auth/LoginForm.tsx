@@ -175,7 +175,6 @@ export function LoginForm() {
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);
-
                 if (error) {
                   setError(null);
                 }
@@ -208,13 +207,11 @@ export function LoginForm() {
           {isSubmitting ? (
             <>
               <Loader2 size={17} className="animate-spin" />
-
               {t("auth.signingIn", "Signing in...")}
             </>
           ) : (
             <>
               <LogIn size={17} />
-
               {t("auth.signInButton", "Sign In")}
             </>
           )}
@@ -223,7 +220,6 @@ export function LoginForm() {
 
       <div className="mt-8 flex items-center justify-center gap-2 text-[11px] text-[#8A989A]">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-
         {t(
           "auth.authorizedOnly",
           "Authorized supervisors and administrators only",

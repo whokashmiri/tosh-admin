@@ -15,7 +15,6 @@ import {
 
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-
 import { getMyDrivers } from "../api/driverApi";
 import {
   getSupervisorDashboardStats,
@@ -26,7 +25,6 @@ import { DashboardSidebar } from "../components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { StatCard } from "../components/dashboard/StatCard";
 import { DriverOrderHistory } from "../components/drivers/DriverOrderHistory";
-
 import type { Driver } from "../types/driver";
 import type {
   SupervisorDashboardStatsResponse,
@@ -67,7 +65,6 @@ function formatTime(value?: string | null) {
 
 function formatDuration(seconds?: number | null) {
   const totalMinutes = Math.floor(Math.max(0, Number(seconds) || 0) / 60);
-
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
 
@@ -348,7 +345,7 @@ export default function DashboardPage() {
                     {t("supervisor.driverStatus", "Driver Status")}
                   </h3>
 
-                  <div className="mt-5 space-y-4">
+                  <div className="mt-5 grid  space-y-4">
                     <StatusRow
                       label={t("supervisor.workingNow", "Working")}
                       value={workingCount}

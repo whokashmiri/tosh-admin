@@ -55,43 +55,26 @@ export default function StatsPage() {
     useState<SupervisorDashboardStatsResponse | null>(null);
 
   const [drivers, setDrivers] = useState<Driver[]>([]);
-
   const [selectedPeriod, setSelectedPeriod] = useState<StatsPeriod>("today");
-
   const [selectedDriverId, setSelectedDriverId] = useState("");
-
   const [from, setFrom] = useState(getDefaultFromDate());
-
   const [to, setTo] = useState(getTodayDate());
-
-  const [rangeStats, setRangeStats] =
-    useState<SupervisorRangeStatsResponse | null>(null);
-
+  const [rangeStats, setRangeStats] = useState<SupervisorRangeStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [loadingRange, setLoadingRange] = useState(false);
-
   const [refreshing, setRefreshing] = useState(false);
-
   const [exportOpen, setExportOpen] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
-
   const [rangeError, setRangeError] = useState<string | null>(null);
-
   const loadDashboard = useCallback(async () => {
     try {
       setLoading(true);
-
       setError(null);
-
       const [statsResponse, driversResponse] = await Promise.all([
         getSupervisorDashboardStats(),
         getMyDrivers(),
       ]);
-
       setDashboard(statsResponse);
-
       setDrivers(driversResponse.drivers ?? []);
     } catch (error) {
       setError(getApiError(error, "Unable to load statistics"));
@@ -115,7 +98,6 @@ export default function StatsPage() {
   async function handleRefresh() {
     try {
       setRefreshing(true);
-
       await loadDashboard();
 
       if (rangeStats && from && to) {
@@ -129,19 +111,16 @@ export default function StatsPage() {
   async function loadRangeStats() {
     if (!from || !to) {
       setRangeError("Please select both From and To dates.");
-
       return;
     }
 
     if (from > to) {
       setRangeError("From date cannot be after To date.");
-
       return;
     }
 
     try {
       setLoadingRange(true);
-
       setRangeError(null);
 
       const response = await getSupervisorRangeStats(
@@ -160,13 +139,9 @@ export default function StatsPage() {
 
   function resetRange() {
     setSelectedDriverId("");
-
     setFrom(getDefaultFromDate());
-
     setTo(getTodayDate());
-
     setRangeStats(null);
-
     setRangeError(null);
   }
 
@@ -303,7 +278,6 @@ export default function StatsPage() {
 
       <div className="lg:pl-64">
         <DashboardHeader />
-
         <main className="mx-auto max-w-full p-2 lg:p-4">
           {/* =========================
               PAGE HEADER
@@ -528,7 +502,6 @@ export default function StatsPage() {
                           const value = event.target.value;
 
                           setFrom(value);
-
                           setRangeStats(null);
 
                           if (to && value > to) {
@@ -551,7 +524,6 @@ export default function StatsPage() {
                         max={getTodayDate()}
                         onChange={(event) => {
                           setTo(event.target.value);
-
                           setRangeStats(null);
                         }}
                         className="h-10 w-full rounded-xl border border-[#CAD4D4] bg-white px-3 text-xs text-[#07393C] outline-none transition focus:border-[#07393C] focus:ring-4 focus:ring-[#07393C]/10"

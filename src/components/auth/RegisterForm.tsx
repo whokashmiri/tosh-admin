@@ -37,7 +37,6 @@ function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
     return error.message;
   }
-
   return "Unable to create account";
 }
 
@@ -129,7 +128,6 @@ export function RegisterForm() {
           className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 text-xs font-bold text-[#07393C] transition hover:bg-[#F0EDEE]"
         >
           <ArrowLeft size={15} />
-
           {t("common.back", "Back")}
         </button>
 
@@ -139,7 +137,6 @@ export function RegisterForm() {
           className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 text-xs font-bold text-[#07393C] transition hover:border-[#2C666E] hover:bg-[#F0EDEE]"
         >
           <Languages size={15} />
-
           {language === "ar" ? "English" : "العربية"}
         </button>
       </div>
@@ -261,7 +258,6 @@ export function RegisterForm() {
               <option value="supervisor">
                 {t("auth.supervisor", "Supervisor")}
               </option>
-
               <option value="admin">{t("auth.admin", "Administrator")}</option>
             </select>
 
@@ -294,9 +290,7 @@ export function RegisterForm() {
           onToggle={() => setShowPassword((current) => !current)}
           onChange={(value) => {
             setPassword(value);
-
             setError(null);
-
             setSuccess(null);
           }}
           placeholder={t("auth.passwordPlaceholder", "Enter password")}
@@ -347,13 +341,11 @@ export function RegisterForm() {
           {isSubmitting ? (
             <>
               <Loader2 size={17} className="animate-spin" />
-
               {t("auth.creating", "Creating account...")}
             </>
           ) : (
             <>
               <UserPlus size={17} />
-
               {t("auth.createAccountButton", "Create Account")}
             </>
           )}

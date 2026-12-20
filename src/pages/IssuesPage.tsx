@@ -64,8 +64,7 @@ export default function IssuesPage() {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [driverId, setDriverId] = useState("");
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] =
-    useState<IssuePagination>(EMPTY_PAGINATION);
+  const [pagination, setPagination] = useState<IssuePagination>(EMPTY_PAGINATION);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<IssueAttachment | null>(null);
@@ -120,10 +119,10 @@ export default function IssuesPage() {
       <div className="lg:pl-64">
         <DashboardHeader />
 
-        <main className="mx-auto max-w-full p-5 lg:p-4 ">
+        <main className="mx-auto max-w-full lg:p-3 ">
           <div className="mb-1 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className=" grid-rows-2 gap-4 ">
-              <h1 className="text-2xl  font-black text-[#07393C]">
+              <h1 className="text-2xl font-black text-[#07393C]">
                 {t("issues.title", "Issues")}
               </h1>
 
@@ -148,7 +147,7 @@ export default function IssuesPage() {
           </div>
 
           {/* Filters */}
-          <section className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+          <section className="mb-2 flex flex-col gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-2">
               {filters.map((item) => {
                 const active = category === item;
@@ -211,7 +210,7 @@ export default function IssuesPage() {
               {t("issues.supervisorEmpty", "No issues reported.")}
             </div>
           ) : (
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <section className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {issues.map((issue) => (
                 <IssueCardWeb
                   key={issue._id}
@@ -300,52 +299,70 @@ function IssueCardWeb({
   dateLabel: string;
   onPreview: (attachment: IssueAttachment) => void;
 }) {
+  const { t } = useTranslation();
   const meta = CATEGORY_META[issue.category] ?? CATEGORY_META.other;
   const Icon = meta.icon;
   const driver = typeof issue.reporter === "object" ? issue.reporter : null;
 
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${meta.className}`}
-        >
-          <Icon size={14} />
-          {label}
-        </span>
-
-        <span className="text-xs text-[#667577]">{dateLabel}</span>
-      </div>
-
-      {driver && (
-        <div className="flex items-center gap-2">
-          {driver.profilePicture?.url ? (
+    <article className="flex flex-col gap-2 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm">
+      {/* Driver, issue status, and date stay aligned in one header row */}
+      <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          {driver?.profilePicture?.url ? (
             <img
               src={driver.profilePicture.url}
               alt=""
-              className="h-8 w-8 rounded-full object-cover"
+              className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F0EDEE] text-[#07393C]">
-              <UserRound size={15} />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0EDEE] text-[#07393C]">
+              <UserRound size={16} />
             </div>
           )}
 
           <div className="min-w-0">
             <div className="truncate text-sm font-extrabold text-[#0A090C]">
-              {driver.name ?? "-"}
+              {driver?.name ?? "-"}
             </div>
 
-            {driver.iqamaId && (
-              <div className="text-xs text-[#667577]">{driver.iqamaId}</div>
+            {driver?.iqamaId && (
+              <div className="truncate text-xs text-[#667577]">
+                {driver.iqamaId}
+              </div>
             )}
           </div>
         </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-extrabold ${meta.className}`}
+          >
+            <Icon size={14} />
+            {label}
+          </span>
+
+          <span className="whitespace-nowrap text-xs text-[#667577]">
+            {dateLabel}
+          </span>
+        </div>
+      </div>
+
+      {issue.description && (
+        <p className="text-sm leading-relaxed whitespace-pre-wrap text-[#0A090C]">
+          {issue.description}
+        </p>
       )}
 
-      <p className="text-sm leading-relaxed whitespace-pre-wrap text-[#0A090C]">
-        {issue.description}
-      </p>
+      {issue.voiceNote && (
+        <audio
+          src={issue.voiceNote.url}
+          controls
+          preload="metadata"
+          aria-label={t("issues.voiceNote", "Voice note")}
+          className="h-10 w-full"
+        />
+      )}
 
       {issue.attachments.length > 0 && (
         <div className="flex flex-wrap gap-2">

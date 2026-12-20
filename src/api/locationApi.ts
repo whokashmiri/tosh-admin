@@ -6,10 +6,6 @@ import type {
 
 import { api } from "./client";
 
-/**
- * Supervisor: get the latest recorded GPS position
- * of all assigned drivers.
- */
 export async function getMyDriversLocations(signal?: AbortSignal) {
   const response = await api.get<DriversLocationsResponse>(
     "/locations/drivers",
@@ -18,9 +14,6 @@ export async function getMyDriversLocations(signal?: AbortSignal) {
   return response.data;
 }
 
-/**
- * Supervisor: get one driver's latest GPS position.
- */
 export async function getDriverLocation(
   driverId: string,
   signal?: AbortSignal,

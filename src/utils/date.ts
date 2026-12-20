@@ -49,7 +49,6 @@ export function formatDateTime(
     year: "numeric",
     month: "short",
     day: "numeric",
-
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
@@ -66,7 +65,6 @@ export function getTimeAgo(value: string | Date, locale: "ar" | "en" = "ar") {
   }
 
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-
   if (seconds < 0) {
     return formatDateTime(date, locale);
   }

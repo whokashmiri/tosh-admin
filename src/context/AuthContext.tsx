@@ -8,22 +8,15 @@ import React, {
 } from "react";
 
 import { getMe, login as loginApi, logout as logoutApi } from "../api/authApi";
-
 import type { AuthUser, LoginPayload } from "../types/auth";
-
 import { connectSocket, disconnectSocket } from "../socket/socket";
 
 type AuthContextValue = {
   user: AuthUser | null;
-
   isAuthenticated: boolean;
-
   isLoading: boolean;
-
   login: (payload: LoginPayload) => Promise<AuthUser>;
-
   logout: () => Promise<void>;
-
   refreshUser: () => Promise<AuthUser | null>;
 };
 
@@ -39,25 +32,18 @@ function canUseWebApp(user: AuthUser) {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const refreshUser = useCallback(async () => {
     try {
       const response = await getMe();
-
       if (!canUseWebApp(response.user)) {
         await logoutApi();
-
         disconnectSocket();
-
         setUser(null);
-
         return null;
       }
 
       setUser(response.user);
-
       void connectSocket().catch((error) => {
         console.warn("[Socket] Initial connection failed:", error);
       });
@@ -65,9 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return response.user;
     } catch (error) {
       console.log("[Auth] Session restore failed:", error);
-
       setUser(null);
-
       disconnectSocket();
 
       return null;
@@ -108,9 +92,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     disconnectSocket();
-
     await logoutApi();
-
     setUser(null);
   }, []);
 

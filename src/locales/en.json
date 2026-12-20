@@ -377,6 +377,7 @@
     "supervisorSubtitle": "Issues reported by your drivers",
     "supervisorEmpty": "No issues reported.",
     "allDrivers": "All drivers",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "voiceNote": "Voice note"
   }
 }

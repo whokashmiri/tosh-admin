@@ -104,7 +104,6 @@ export interface SupervisorOrdersResponse {
     from?: string | null;
     to?: string | null;
   };
-
   orders: Order[];
 }
 export interface ExportOrderRider {
@@ -114,7 +113,6 @@ export interface ExportOrderRider {
   vehicleType?: "car" | "bike" | null;
 }
 
-/** One order as returned by /orders/supervisor/export. */
 export interface ExportOrder {
   _id: string;
   orderId: number | null;
@@ -122,7 +120,6 @@ export interface ExportOrder {
   status: OrderStatus;
   pickupTime: string;
   deliveryTime: string | null;
-  /** Real delivery time when it crossed Riyadh midnight. */
   actualDeliveryTime?: string | null;
   durationSeconds: number | null;
   pickupPhoto?: { url: string } | null;

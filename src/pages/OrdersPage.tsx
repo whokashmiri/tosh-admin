@@ -549,7 +549,7 @@ export default function OrdersPage() {
                 <p className="mt-1 text-xs text-[#667577]">
                   {t(
                     "detailsOrder.changeFilters",
-                    "Try changing the selected filters.",
+                    " Try changing the selected filters.",
                   )}
                 </p>
               </div>

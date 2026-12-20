@@ -425,7 +425,6 @@ function getVehicleLabel(lang: ReportLang, vehicleType: VehicleType | null) {
 
   if (vehicleType === "bike") return text.bike;
   if (vehicleType === "car") return text.car;
-
   return "—";
 }
 

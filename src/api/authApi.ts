@@ -9,7 +9,6 @@ import { api, removeToken, saveToken } from "./client";
 
 export async function login(payload: LoginPayload) {
   const response = await api.post<AuthResponse>("/auth/login", payload);
-
   const data = response.data;
 
   if (data.user.role !== "admin" && data.user.role !== "supervisor") {
@@ -21,24 +20,20 @@ export async function login(payload: LoginPayload) {
   if (data.token) {
     saveToken(data.token);
   }
-
   return data;
 }
 
 export async function register(payload: RegisterPayload) {
   const response = await api.post<AuthResponse>("/auth/register", payload);
-
   return response.data;
 }
 
 export async function getMe() {
   const response = await api.get<MeResponse>("/auth/me");
-
   const data = response.data;
 
   if (data.user.role !== "admin" && data.user.role !== "supervisor") {
     removeToken();
-
     throw new Error("This account cannot access the web app");
   }
 

@@ -15,16 +15,12 @@ type LanguageContextValue = {
   language: AppLanguage;
   isArabic: boolean;
   isLoadingLanguage: boolean;
-
   setLanguage: (language: AppLanguage) => Promise<void>;
-
   toggleLanguage: () => Promise<void>;
 };
 
 const LANGUAGE_KEY = "appLanguage";
-
 const DEFAULT_LANGUAGE: AppLanguage = "ar";
-
 const LanguageContext = createContext<LanguageContextValue | undefined>(
   undefined,
 );
@@ -43,18 +39,13 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
         const savedLanguage = localStorage.getItem(LANGUAGE_KEY);
         const nextLanguage: AppLanguage = savedLanguage === "en" ? "en" : "ar";
         setLanguageState(nextLanguage);
-
         await i18n.changeLanguage(nextLanguage);
-
         document.documentElement.lang = nextLanguage;
         document.documentElement.dir = nextLanguage === "ar" ? "rtl" : "ltr";
       } catch (error) {
         console.warn("[Language] initialization failed:", error);
-
         setLanguageState(DEFAULT_LANGUAGE);
-
         await i18n.changeLanguage(DEFAULT_LANGUAGE);
-
         document.documentElement.lang = DEFAULT_LANGUAGE;
         document.documentElement.dir = "rtl";
       } finally {

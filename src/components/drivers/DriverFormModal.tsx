@@ -106,7 +106,6 @@ export function DriverFormModal({
   // Lock background scroll
   useEffect(() => {
     if (!open) return;
-
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 

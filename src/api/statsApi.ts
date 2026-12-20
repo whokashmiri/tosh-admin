@@ -41,15 +41,9 @@ export async function getSupervisorRangeStats(
     params: {
       from,
       to,
-
-      ...(driverId
-        ? {
-            driverId,
-          }
-        : {}),
+      ...(driverId ? { driverId } : {}),
     },
   });
-
   return response.data;
 }
 
@@ -60,9 +54,7 @@ export async function getDriverStats(
   const response = await api.get<DriverStatsResponse>(
     `/stats/drivers/${driverId}`,
     {
-      params: {
-        period,
-      },
+      params: { period },
     },
   );
 

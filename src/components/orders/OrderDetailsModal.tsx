@@ -9,9 +9,6 @@ type Props = {
 };
 
 export function OrderDetailsModal({ open, order, onClose }: Props) {
-  /*
-   * Close with Escape.
-   */
   useEffect(() => {
     if (!open) {
       return;
@@ -78,14 +75,11 @@ export function OrderDetailsModal({ open, order, onClose }: Props) {
 
           <section className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
             <InfoCard label="Status" value={getStatusLabel(order.status)} />
-
             <InfoCard label="Pickup" value={formatDate(order.pickupTime)} />
-
             <InfoCard
               label="Delivery"
               value={order.deliveryTime ? formatDate(order.deliveryTime) : "--"}
             />
-
             <InfoCard
               label="Duration"
               value={formatDuration(order.durationSeconds)}
@@ -97,7 +91,6 @@ export function OrderDetailsModal({ open, order, onClose }: Props) {
           <section className="rounded-2xl border border-[#D6DEDE] bg-white p-5">
             <div className="mb-4 flex items-center gap-2">
               <UserRound size={16} className="text-[#07393C]" />
-
               <h3 className="text-sm font-black text-[#07393C]">Driver</h3>
             </div>
 
@@ -120,9 +113,7 @@ export function OrderDetailsModal({ open, order, onClose }: Props) {
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   <DriverInfo label="Phone" value={driver?.phone || "--"} />
-
                   <DriverInfo label="Iqama" value={driver?.iqamaId || "--"} />
-
                   <DriverInfo
                     label="Vehicle"
                     value={driver?.vehicleType || "--"}
@@ -197,9 +188,7 @@ function OrderPhoto({
   takenAt,
 }: {
   title: string;
-
   url?: string | null;
-
   takenAt?: string | null;
 }) {
   const [failed, setFailed] = useState(false);
@@ -264,7 +253,6 @@ function PhotoHeader({
   takenAt,
 }: {
   title: string;
-
   takenAt?: string | null;
 }) {
   return (
@@ -398,7 +386,6 @@ function CancellationPhoto({
   index,
 }: {
   url?: string | null;
-
   index: number;
 }) {
   const [failed, setFailed] = useState(false);
@@ -447,7 +434,6 @@ function InfoCard({
   value,
 }: {
   label: string;
-
   value: string | number | null | undefined;
 }) {
   return (
