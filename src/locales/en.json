@@ -67,7 +67,9 @@
     "totalTime": "Total",
     "lastShift": "Finish",
     "firstShift": "Start",
-    "deliveredMonth": "Month"
+    "deliveredMonth": "Month",
+    "break": "Break",
+    "noBreakDrivers": "No drivers are on break"
   },
   "terms": {
     "title": "Terms & Conditions",
@@ -167,7 +169,8 @@
     "timeWorked": "Time worked",
     "getSomeRest": "End Shift",
     "continueWorking": "Continue Working",
-    "autoFinished": "Your shift was automatically finished at the end of the day"
+    "autoFinished": "Your shift was automatically finished at the end of the day",
+    "onBreak": "On Break"
   },
   "filters": {
     "today": "Today",
@@ -347,7 +350,6 @@
     "noDrivers": "No active drivers to export.",
     "failed": "Unable to export the report."
   },
-
   "issues": {
     "title": "Issues",
     "submitTitle": "Submit Issue",

@@ -23,7 +23,6 @@ import {
 
 import { DashboardSidebar } from "../components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
-import { StatCard } from "../components/dashboard/StatCard";
 import { DriverOrderHistory } from "../components/drivers/DriverOrderHistory";
 import type { Driver } from "../types/driver";
 import type {
@@ -31,7 +30,7 @@ import type {
   SupervisorDashboardDriverItem,
 } from "../types/stats";
 
-type DriverFilter = "all" | "working" | "notWorking";
+type DriverFilter = "all" | "working" | "break" | "notWorking";
 
 type DashboardDriver = {
   driver: Driver;
@@ -46,6 +45,7 @@ type DashboardDriver = {
     totalSeconds: number;
     totalHours: number;
     workingNow: boolean;
+    onBreak?: boolean;
   };
 };
 
@@ -145,14 +145,22 @@ export default function DashboardPage() {
     };
   });
 
-  const workingCount = detailedDrivers.filter((item) => item.workingNow).length;
-  const notWorkingCount = detailedDrivers.length - workingCount;
+  // A driver on break is still in their shift but shown under "Break".
+  const isOnBreak = (item: DashboardDriver) =>
+    item.workingNow && item.todayWork.onBreak === true;
+
+  const breakCount = detailedDrivers.filter(isOnBreak).length;
+  const workingCount = detailedDrivers.filter(
+    (item) => item.workingNow && !isOnBreak(item),
+  ).length;
+  const notWorkingCount = detailedDrivers.length - workingCount - breakCount;
   const inactiveCount = detailedDrivers.filter(
     (item) => !item.driver.isActive,
   ).length;
 
   const visibleDrivers = detailedDrivers.filter((item) => {
-    if (filter === "working") return item.workingNow;
+    if (filter === "working") return item.workingNow && !isOnBreak(item);
+    if (filter === "break") return isOnBreak(item);
     if (filter === "notWorking") {
       return !item.workingNow;
     }
@@ -179,6 +187,37 @@ export default function DashboardPage() {
                 )}
               </p>
             </div>
+
+            {/* Operation summary */}
+            {!loading && !error && (
+              <section className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
+                <CompactStat
+                  label={t("supervisor.totalDrivers", "Total Drivers")}
+                  value={detailedDrivers.length}
+                  icon={<Users size={16} />}
+                />
+
+                <CompactStat
+                  label={t("supervisor.workingNow", "Working Now")}
+                  value={workingCount}
+                  icon={<Activity size={16} />}
+                />
+
+                <CompactStat
+                  label={t("supervisor.deliveredToday", "Delivered Today")}
+                  value={stats?.stats.today.orders.delivered ?? 0}
+                  icon={<PackageCheck size={16} />}
+                />
+
+                <CompactStat
+                  label={t("supervisor.hoursToday", "Hours Today")}
+                  value={
+                    stats?.stats.today.work.totalHours?.toFixed(1) ?? "0.0"
+                  }
+                  icon={<Clock3 size={16} />}
+                />
+              </section>
+            )}
 
             <button
               type="button"
@@ -210,49 +249,42 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
-              {/* Operation summary */}
-              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                  label={t("supervisor.totalDrivers", "Total Drivers")}
-                  value={detailedDrivers.length}
-                  icon={<Users size={20} />}
-                />
-
-                <StatCard
-                  label={t("supervisor.workingNow", "Working Now")}
-                  value={workingCount}
-                  icon={<Activity size={20} />}
-                />
-
-                <StatCard
-                  label={t("supervisor.deliveredToday", "Delivered Today")}
-                  value={stats?.stats.today.orders.delivered ?? 0}
-                  icon={<PackageCheck size={20} />}
-                />
-
-                <StatCard
-                  label={t("supervisor.hoursToday", "Hours Today")}
-                  value={
-                    stats?.stats.today.work.totalHours?.toFixed(1) ?? "0.0"
-                  }
-                  icon={<Clock3 size={20} />}
-                />
-              </section>
-
               {/* Driver statistics */}
-              <section className="mt-3 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAEA] p-3">
-                  <div>
-                    <h3 className="text-base font-black text-[#07393C]">
-                      {t("supervisor.drivers", "Drivers")}
-                    </h3>
+                  <h3 className="text-base font-black text-[#07393C]">
+                    {t("supervisor.drivers", "Drivers")}
+                  </h3>
 
-                    <p className="mt-1 text-xs text-[#667577]">
-                      {t(
-                        "supervisor.driverStatsDescription",
-                        "Live availability, deliveries and shift statistics",
-                      )}
-                    </p>
+                  {/* Clickable filters */}
+                  <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-2xl">
+                    <FilterCard
+                      label={t("supervisor.totalDrivers", "All Drivers")}
+                      value={detailedDrivers.length}
+                      active={filter === "all"}
+                      onClick={() => setFilter("all")}
+                    />
+
+                    <FilterCard
+                      label={t("supervisor.workingNow", "Working")}
+                      value={workingCount}
+                      active={filter === "working"}
+                      onClick={() => setFilter("working")}
+                    />
+
+                    <FilterCard
+                      label={t("supervisor.break", "Break")}
+                      value={breakCount}
+                      active={filter === "break"}
+                      onClick={() => setFilter("break")}
+                    />
+
+                    <FilterCard
+                      label={t("supervisor.notWorking", "Not Working")}
+                      value={notWorkingCount}
+                      active={filter === "notWorking"}
+                      onClick={() => setFilter("notWorking")}
+                    />
                   </div>
 
                   <button
@@ -265,43 +297,21 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                {/* Clickable filters */}
-                <div className="grid grid-cols-3 gap-3 border-b border-[#E5EAEA] p-4">
-                  <FilterCard
-                    label={t("supervisor.totalDrivers", "All Drivers")}
-                    value={detailedDrivers.length}
-                    active={filter === "all"}
-                    onClick={() => setFilter("all")}
-                  />
-
-                  <FilterCard
-                    label={t("supervisor.workingNow", "Working")}
-                    value={workingCount}
-                    active={filter === "working"}
-                    onClick={() => setFilter("working")}
-                  />
-
-                  <FilterCard
-                    label={t("supervisor.notWorking", "Not Working")}
-                    value={notWorkingCount}
-                    active={filter === "notWorking"}
-                    onClick={() => setFilter("notWorking")}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between border-b border-[#EDF0F0] px-5 py-3">
-                  <span className="text-xs font-bold text-[#07393C]">
+                {/* <div className="flex items-center justify-between border-b border-[#EDF0F0] px-5 py-3"> */}
+                {/* <span className="text-xs font-bold text-[#07393C]">
                     {filter === "working"
                       ? t("supervisor.workingNow", "Working")
-                      : filter === "notWorking"
-                        ? t("supervisor.notWorking", "Not Working")
-                        : t("supervisor.drivers", "Drivers")}
-                  </span>
+                      : filter === "break"
+                        ? t("supervisor.break", "Break")
+                        : filter === "notWorking"
+                          ? t("supervisor.notWorking", "Not Working")
+                          : t("supervisor.drivers", "Drivers")}
+                  </span> */}
 
-                  <span className="rounded-full bg-[#F0EDEE] px-3 py-1 text-xs font-bold text-[#2C666E]">
+                {/* <span className="rounded-full bg-[#F0EDEE] px-3 py-1 text-xs font-bold text-[#2C666E]">
                     {visibleDrivers.length}
-                  </span>
-                </div>
+                  </span> */}
+                {/* </div> */}
 
                 <div className="max-h-150 divide-y divide-[#EDF0F0] overflow-y-auto">
                   {visibleDrivers.length ? (
@@ -350,6 +360,12 @@ export default function DashboardPage() {
                       label={t("supervisor.workingNow", "Working")}
                       value={workingCount}
                       dotClass="bg-emerald-500"
+                    />
+
+                    <StatusRow
+                      label={t("supervisor.break", "Break")}
+                      value={breakCount}
+                      dotClass="bg-amber-500"
                     />
 
                     <StatusRow
@@ -427,15 +443,41 @@ function FilterCard({
       onClick={onClick}
       aria-pressed={active}
       className={[
-        "rounded-xl border p-3 text-center transition",
+        "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 transition",
         active
           ? "border-[#07393C] bg-[#07393C] text-white"
           : "border-[#D6DEDE] bg-[#F8FAFA] text-[#07393C] hover:border-[#2C666E]",
       ].join(" ")}
     >
-      <div className="text-xl font-black">{value}</div>
-      <div className="mt-1 text-[11px] font-bold">{label}</div>
+      <span className="text-sm font-black">{value}</span>
+      <span className="truncate text-[11px] font-bold">{label}</span>
     </button>
+  );
+}
+
+function CompactStat({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-lg font-black leading-tight text-[#07393C]">
+          {value}
+        </p>
+        <p className="truncate text-[11px] font-semibold text-[#667577]">
+          {label}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -450,6 +492,7 @@ function DriverRow({
 }) {
   const { t } = useTranslation();
   const { driver, orders, todayWork, workingNow } = item;
+  const onBreak = workingNow && todayWork.onBreak === true;
 
   return (
     <button
@@ -514,14 +557,18 @@ function DriverRow({
           <span
             className={[
               "rounded-full px-3 py-1 text-[10px] font-extrabold",
-              workingNow
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-slate-100 text-slate-500",
+              onBreak
+                ? "bg-amber-50 text-amber-700"
+                : workingNow
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-slate-100 text-slate-500",
             ].join(" ")}
           >
-            {workingNow
-              ? t("supervisor.workingNow", "Working")
-              : t("supervisor.notWorking", "Not Working")}
+            {onBreak
+              ? t("supervisor.break", "Break")
+              : workingNow
+                ? t("supervisor.workingNow", "Working")
+                : t("supervisor.notWorking", "Not Working")}
           </span>
 
           {!driver.isActive && (

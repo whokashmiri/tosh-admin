@@ -310,7 +310,7 @@ export default function OrdersPage() {
                 </span>
               </div>
 
-              <div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-5">
                 {activeOrders.map((order) => (
                   <ActiveOrderCard
                     key={order._id}

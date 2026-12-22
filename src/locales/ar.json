@@ -67,7 +67,9 @@
     "totalTime": "الإجمالي",
     "lastShift": "إنهاء",
     "firstShift": "بدء",
-    "deliveredMonth": "الشهر"
+    "deliveredMonth": "الشهر",
+    "break": "استراحة",
+    "noBreakDrivers": "لا يوجد مناديب في استراحة"
   },
   "terms": {
     "title": "الشروط والأحكام",
@@ -167,7 +169,8 @@
     "timeWorked": "وقت العمل",
     "getSomeRest": "إنهاء المناوبة",
     "continueWorking": "متابعة العمل",
-    "autoFinished": "تم إنهاء مناوبتك تلقائيًا في نهاية اليوم"
+    "autoFinished": "تم إنهاء مناوبتك تلقائيًا في نهاية اليوم",
+    "onBreak": "في استراحة"
   },
   "filters": {
     "today": "اليوم",
@@ -344,7 +347,6 @@
     "noDrivers": "لا يوجد مناديب نشطين للتصدير.",
     "failed": "تعذر تصدير التقرير."
   },
-
   "issues": {
     "title": "البلاغات",
     "submitTitle": "إرسال بلاغ",

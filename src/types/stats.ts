@@ -156,6 +156,7 @@ export interface SupervisorDashboardDriverItem {
     totalSeconds: number;
     totalHours: number;
     workingNow: boolean;
+    onBreak?: boolean;
   };
 }
 

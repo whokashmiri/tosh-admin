@@ -1,4 +1,4 @@
-export type DriverWorkStatus = "working" | "not_started";
+export type DriverWorkStatus = "working" | "on_break" | "not_started";
 export type VehicleType = "car" | "bike";
 
 export interface DriverProfilePicture {

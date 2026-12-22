@@ -171,7 +171,8 @@ export default function DriversPage() {
   }, [drivers, search]);
 
   const workingCount = drivers.filter(
-    (driver) => driver.workStatus === "working",
+    (driver) =>
+      driver.workStatus === "working" || driver.workStatus === "on_break",
   ).length;
 
   const activeCount = drivers.filter((driver) => driver.isActive).length;
