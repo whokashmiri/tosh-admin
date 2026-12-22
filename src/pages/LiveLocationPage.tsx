@@ -332,7 +332,9 @@ export default function LiveLocationPage() {
         const id = driver._id ?? driver.id;
 
         if (id) {
-          initialStatuses[id] = driver.workStatus === "working";
+          initialStatuses[id] =
+            driver.workStatus === "working" ||
+            driver.workStatus === "on_break";
         }
       }
       setWorkingStatus((current) => {
@@ -547,7 +549,10 @@ export default function LiveLocationPage() {
             longitude,
           },
           driver,
-          isWorking: workingStatus[id] ?? driver?.workStatus === "working",
+          isWorking:
+            workingStatus[id] ??
+            (driver?.workStatus === "working" ||
+              driver?.workStatus === "on_break"),
           fresh: isFresh(location.recordedAt, now),
         },
       ];
