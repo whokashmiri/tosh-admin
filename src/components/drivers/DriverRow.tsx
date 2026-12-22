@@ -15,7 +15,8 @@ export function DriverRow({
   onEdit,
   onToggleStatus,
 }: DriverRowProps) {
-  const isWorking = driver.workStatus === "working";
+  const isOnBreak = driver.workStatus === "on_break";
+  const isWorking = driver.workStatus === "working" || isOnBreak;
 
   return (
     <div className="flex flex-col gap-4 px-2 transition hover:bg-[#FAFBFB] lg:flex-row lg:items-center">
@@ -66,12 +67,14 @@ export function DriverRow({
           className={[
             "inline-flex rounded-full px-3 py-1 text-[10px] font-extrabold",
 
-            isWorking
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-slate-100 text-slate-500",
+            isOnBreak
+              ? "bg-amber-50 text-amber-700"
+              : isWorking
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-slate-100 text-slate-500",
           ].join(" ")}
         >
-          {isWorking ? "Working" : "Not Working"}
+          {isOnBreak ? "On Break" : isWorking ? "Working" : "Not Working"}
         </span>
       </div>
 
