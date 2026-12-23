@@ -676,6 +676,29 @@ export default function LiveLocationPage() {
               </p>
             </div>
 
+            <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
+              <LocationStat
+                title={t("locationPage.onMap", "On Map")}
+                value={mappedLocations.length}
+                icon={<MapPin size={16} />}
+              />
+              <LocationStat
+                title={t("locationPage.working", "Working")}
+                value={workingCount}
+                icon={<LocateFixed size={16} />}
+              />
+              <LocationStat
+                title={t("locationPage.freshGps", "Fresh GPS")}
+                value={freshCount}
+                icon={<RefreshCw size={16} />}
+              />
+              <LocationStat
+                title={t("locationPage.drivers", "Drivers")}
+                value={drivers.length}
+                icon={<Users size={16} />}
+              />
+            </div>
+
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-2 text-xs font-bold text-[#667577]">
                 <span
@@ -707,29 +730,6 @@ export default function LiveLocationPage() {
                 {t("common.refresh", "Refresh")}
               </button>
             </div>
-          </div>
-
-          <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <LocationStat
-              title={t("locationPage.onMap", "On Map")}
-              value={mappedLocations.length}
-              icon={<MapPin size={19} />}
-            />
-            <LocationStat
-              title={t("locationPage.working", "Working")}
-              value={workingCount}
-              icon={<LocateFixed size={19} />}
-            />
-            <LocationStat
-              title={t("locationPage.freshGps", "Fresh GPS")}
-              value={freshCount}
-              icon={<RefreshCw size={19} />}
-            />
-            <LocationStat
-              title={t("locationPage.drivers", "Drivers")}
-              value={drivers.length}
-              icon={<Users size={19} />}
-            />
           </div>
 
           {error && (
@@ -1052,11 +1052,17 @@ function LocationStat({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm">
-      <div className="text-[#07393C]">{icon}</div>
-      <div>
-        <div className="text-xl font-black text-[#07393C]">{value}</div>
-        <div className="text-xs text-[#667577]">{title}</div>
+    <div className="flex items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <div className="text-lg font-black leading-tight text-[#07393C]">
+          {value}
+        </div>
+        <div className="truncate text-[11px] font-semibold text-[#667577]">
+          {title}
+        </div>
       </div>
     </div>
   );

@@ -302,6 +302,27 @@ export function DriverOrderHistory({
             {total}
           </span>
         </div>
+        <div
+          className="mt-0 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Date range"
+        >
+          {(["today", "week", "month", "custom"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => chooseFilter(option)}
+              aria-pressed={filter === option}
+              className={`rounded-lg border px-4 py-2 text-xs font-bold ${
+                filter === option
+                  ? "border-[#07393C] bg-[#07393C] text-white"
+                  : "border-[#CAD4D4] bg-white text-[#07393C] hover:bg-[#F0EDEE]"
+              }`}
+            >
+              {t(`stats.${option}`, option[0].toUpperCase() + option.slice(1))}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={() => setRetryCount((c) => c + 1)}
@@ -311,28 +332,6 @@ export function DriverOrderHistory({
           <RefreshCw size={13} className={loading ? "animate-spin" : ""} />{" "}
           {t("common.refresh", "Refresh")}
         </button>
-      </div>
-
-      <div
-        className="mt-4 flex flex-wrap gap-2"
-        role="group"
-        aria-label="Date range"
-      >
-        {(["today", "week", "month", "custom"] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => chooseFilter(option)}
-            aria-pressed={filter === option}
-            className={`rounded-lg border px-4 py-2 text-xs font-bold ${
-              filter === option
-                ? "border-[#07393C] bg-[#07393C] text-white"
-                : "border-[#CAD4D4] bg-white text-[#07393C] hover:bg-[#F0EDEE]"
-            }`}
-          >
-            {t(`stats.${option}`, option[0].toUpperCase() + option.slice(1))}
-          </button>
-        ))}
       </div>
 
       {filter === "custom" && (

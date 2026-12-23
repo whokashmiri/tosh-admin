@@ -154,9 +154,9 @@ export default function DashboardPage() {
     (item) => item.workingNow && !isOnBreak(item),
   ).length;
   const notWorkingCount = detailedDrivers.length - workingCount - breakCount;
-  const inactiveCount = detailedDrivers.filter(
-    (item) => !item.driver.isActive,
-  ).length;
+  // const inactiveCount = detailedDrivers.filter(
+  //   (item) => !item.driver.isActive,
+  // ).length;
 
   const visibleDrivers = detailedDrivers.filter((item) => {
     if (filter === "working") return item.workingNow && !isOnBreak(item);
@@ -190,7 +190,7 @@ export default function DashboardPage() {
 
             {/* Operation summary */}
             {!loading && !error && (
-              <section className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
+              <section className="grid  flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
                 <CompactStat
                   label={t("supervisor.totalDrivers", "Total Drivers")}
                   value={detailedDrivers.length}
@@ -250,7 +250,7 @@ export default function DashboardPage() {
           ) : (
             <>
               {/* Driver statistics */}
-              <section className="overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-[#D6DEDE] shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAEA] p-3">
                   <h3 className="text-base font-black text-[#07393C]">
                     {t("supervisor.drivers", "Drivers")}
@@ -297,23 +297,7 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                {/* <div className="flex items-center justify-between border-b border-[#EDF0F0] px-5 py-3"> */}
-                {/* <span className="text-xs font-bold text-[#07393C]">
-                    {filter === "working"
-                      ? t("supervisor.workingNow", "Working")
-                      : filter === "break"
-                        ? t("supervisor.break", "Break")
-                        : filter === "notWorking"
-                          ? t("supervisor.notWorking", "Not Working")
-                          : t("supervisor.drivers", "Drivers")}
-                  </span> */}
-
-                {/* <span className="rounded-full bg-[#F0EDEE] px-3 py-1 text-xs font-bold text-[#2C666E]">
-                    {visibleDrivers.length}
-                  </span> */}
-                {/* </div> */}
-
-                <div className="max-h-150 divide-y divide-[#EDF0F0] overflow-y-auto">
+                <div className="max-h-200 divide-y divide-[#EDF0F0] overflow-y-auto">
                   {visibleDrivers.length ? (
                     visibleDrivers.map((item) => {
                       const id = item.driver._id ?? item.driver.id;
@@ -345,77 +329,6 @@ export default function DashboardPage() {
                       {t("supervisor.noDrivers", "No drivers found")}
                     </div>
                   )}
-                </div>
-              </section>
-
-              {/* Bottom summary */}
-              <section className="mt-6 grid gap-5 lg:grid-cols-2">
-                <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm">
-                  <h3 className="text-sm font-black text-[#07393C]">
-                    {t("supervisor.driverStatus", "Driver Status")}
-                  </h3>
-
-                  <div className="mt-5 grid  space-y-4">
-                    <StatusRow
-                      label={t("supervisor.workingNow", "Working")}
-                      value={workingCount}
-                      dotClass="bg-emerald-500"
-                    />
-
-                    <StatusRow
-                      label={t("supervisor.break", "Break")}
-                      value={breakCount}
-                      dotClass="bg-amber-500"
-                    />
-
-                    <StatusRow
-                      label={t("supervisor.notWorking", "Not Working")}
-                      value={notWorkingCount}
-                      dotClass="bg-slate-400"
-                    />
-
-                    <StatusRow
-                      label={t("common.inactive", "Inactive Accounts")}
-                      value={inactiveCount}
-                      dotClass="bg-red-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="rounded-2xl bg-[#07393C] p-5 text-white shadow-sm">
-                  <p className="text-xs font-bold text-white/60">
-                    {t("common.today", "Today")}
-                  </p>
-
-                  <p className="mt-2 text-3xl font-black">
-                    {stats?.stats.today.orders.total ?? 0}
-                  </p>
-
-                  <p className="mt-1 text-sm text-white/65">
-                    {t("orders.total", "Total orders")}
-                  </p>
-
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-white/10 p-3">
-                      <div className="text-lg font-black">
-                        {stats?.stats.today.orders.delivered ?? 0}
-                      </div>
-
-                      <div className="mt-1 text-[10px] text-white/60">
-                        {t("orders.delivered", "Delivered")}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-white/10 p-3">
-                      <div className="text-lg font-black">
-                        {stats?.stats.today.orders.cancelled ?? 0}
-                      </div>
-
-                      <div className="mt-1 text-[10px] text-white/60">
-                        {t("orders.cancelled", "Cancelled")}
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </section>
             </>
@@ -623,25 +536,25 @@ function DriverMetric({
   );
 }
 
-function StatusRow({
-  label,
-  value,
-  dotClass,
-}: {
-  label: string;
-  value: number;
-  dotClass: string;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
-        <span className="text-xs font-semibold text-[#667577]">{label}</span>
-      </div>
-      <span className="text-sm font-black text-[#07393C]">{value}</span>
-    </div>
-  );
-}
+// function StatusRow({
+//   label,
+//   value,
+//   dotClass,
+// }: {
+//   label: string;
+//   value: number;
+//   dotClass: string;
+// }) {
+//   return (
+//     <div className="flex items-center justify-between">
+//       <div className="flex items-center gap-2">
+//         <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
+//         <span className="text-xs font-semibold text-[#667577]">{label}</span>
+//       </div>
+//       <span className="text-sm font-black text-[#07393C]">{value}</span>
+//     </div>
+//   );
+// }
 
 function DashboardLoading() {
   return (

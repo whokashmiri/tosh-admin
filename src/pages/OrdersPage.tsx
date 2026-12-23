@@ -228,7 +228,7 @@ export default function OrdersPage() {
               HEADER
           ========================= */}
 
-          <div className="mb-1 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-[#07393C]">
                 {t("detailsOrder.Orders", "Orders")}
@@ -241,6 +241,32 @@ export default function OrdersPage() {
                 )}
               </p>
             </div>
+
+            {/* Summary */}
+            <section className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
+              <OrderStat
+                label={t("detailsOrder.active", "Active Orders")}
+                value={activeOrders.length}
+                icon={<Truck size={16} />}
+              />
+
+              <OrderStat
+                label={t("detailsOrder.total", "Total History")}
+                value={pagination.total}
+                icon={<Package size={16} />}
+              />
+
+              <OrderStat
+                label={t("detailsOrder.deliveredOnPage", "Delivered On Page")}
+                value={deliveredCount}
+                icon={<Package size={16} />}
+              />
+              <OrderStat
+                label={t("detailsOrder.cancelledOnPage", "Cancelled On Page")}
+                value={cancelledCount}
+                icon={<Clock3 size={16} />}
+              />
+            </section>
 
             <button
               type="button"
@@ -255,35 +281,6 @@ export default function OrdersPage() {
               {t("detailsOrder.refresh", "Refresh")}
             </button>
           </div>
-
-          {/* =========================
-              SUMMARY
-          ========================= */}
-
-          <section className="mb-1 grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
-            <OrderStat
-              label={t("detailsOrder.active", "Active Orders")}
-              value={activeOrders.length}
-              icon={<Truck size={19} />}
-            />
-
-            <OrderStat
-              label={t("detailsOrder.total", "Total History")}
-              value={pagination.total}
-              icon={<Package size={19} />}
-            />
-
-            <OrderStat
-              label={t("detailsOrder.deliveredOnPage", "Delivered On Page")}
-              value={deliveredCount}
-              icon={<Package size={19} />}
-            />
-            <OrderStat
-              label={t("detailsOrder.cancelledOnPage", "Cancelled On Page")}
-              value={cancelledCount}
-              icon={<Clock3 size={19} />}
-            />
-          </section>
 
           {/* =========================
               ACTIVE DELIVERIES
@@ -854,14 +851,18 @@ function OrderStat({
   icon: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-[#D6DEDE] bg-white p-2 shadow-sm">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F4] text-[#07393C]">
+    <div className="flex items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
         {icon}
       </div>
 
-      <div>
-        <div className="text-2xl font-black text-[#07393C]">{value}</div>
-        <div className="text-xs text-[#667577]">{label}</div>
+      <div className="min-w-0">
+        <div className="text-sm font-black leading-tight text-[#07393C]">
+          {value}
+        </div>
+        <div className="truncate text-[11px] font-semibold text-[#667577]">
+          {label}
+        </div>
       </div>
     </div>
   );

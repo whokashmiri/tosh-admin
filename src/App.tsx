@@ -8,6 +8,7 @@ import LiveLocationPage from "./pages/LiveLocationPage";
 import OrdersPage from "./pages/OrdersPage";
 import StatsPage from "./pages/StatsPage";
 import IssuesPage from "./pages/IssuesPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
       <Route path="/dashboard/orders" element={<OrdersPage />} />
       <Route path="/dashboard/issues" element={<IssuesPage />} />
       <Route path="/admin-alshahrani" element={<RegisterPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

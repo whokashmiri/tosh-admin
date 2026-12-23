@@ -59,7 +59,8 @@ export default function StatsPage() {
   const [selectedDriverId, setSelectedDriverId] = useState("");
   const [from, setFrom] = useState(getDefaultFromDate());
   const [to, setTo] = useState(getTodayDate());
-  const [rangeStats, setRangeStats] = useState<SupervisorRangeStatsResponse | null>(null);
+  const [rangeStats, setRangeStats] =
+    useState<SupervisorRangeStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingRange, setLoadingRange] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -155,35 +156,35 @@ export default function StatsPage() {
 
   function PeriodOverview({ stats }: { stats: PeriodStats }) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard
+      <div className="flex flex-wrap items-center gap-1.5">
+        <CompactMetric
           label={t("statsPage.distribution", " Order Distribution")}
           value={stats.orders.total}
-          icon={<Package size={17} />}
+          icon={<Package size={18} />}
         />
 
-        <MetricCard
+        <CompactMetric
           label={t("statsPage.pickedUp", " Picked Up")}
           value={stats.orders.pickedUp}
-          icon={<Truck size={17} />}
+          icon={<Truck size={18} />}
         />
 
-        <MetricCard
+        <CompactMetric
           label={t("statsPage.delivered", " Delivered")}
           value={stats.orders.delivered}
-          icon={<CheckCircle2 size={17} />}
+          icon={<CheckCircle2 size={18} />}
         />
 
-        <MetricCard
+        <CompactMetric
           label={t("statsPage.cancelled", " Cancelled")}
           value={stats.orders.cancelled}
-          icon={<XCircle size={17} />}
+          icon={<XCircle size={18} />}
         />
 
-        <MetricCard
+        <CompactMetric
           label={t("statsPage.workHours", " Work Hours")}
           value={formatHours(stats.work.totalHours)}
-          icon={<Clock3 size={17} />}
+          icon={<Clock3 size={18} />}
         />
       </div>
     );
@@ -283,7 +284,7 @@ export default function StatsPage() {
               PAGE HEADER
           ========================= */}
 
-          <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <BarChart3 size={22} className="text-[#07393C]" />
@@ -300,6 +301,35 @@ export default function StatsPage() {
                 )}
               </p>
             </div>
+
+            {/* Driver summary */}
+            {!loading && dashboard && (
+              <section className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-3xl">
+                <StatCard
+                  title={t("statsPage.totalDrivers", " Total Drivers")}
+                  value={dashboard.drivers.total}
+                  icon={<Users size={16} />}
+                />
+
+                <StatCard
+                  title={t("statsPage.workingNow", " Working Now")}
+                  value={dashboard.drivers.workingNow}
+                  icon={<Activity size={16} />}
+                />
+
+                <StatCard
+                  title={t("statsPage.active", " Active Accounts")}
+                  value={dashboard.drivers.active}
+                  icon={<UserCheck size={16} />}
+                />
+
+                <StatCard
+                  title={t("statsPage.inactive", " Inactive Accounts")}
+                  value={dashboard.drivers.inactive}
+                  icon={<UserX size={16} />}
+                />
+              </section>
+            )}
 
             <button
               type="button"
@@ -326,42 +356,11 @@ export default function StatsPage() {
           ) : dashboard ? (
             <>
               {/* =========================
-                  DRIVER SUMMARY
-              ========================= */}
-
-              <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                  title={t("statsPage.totalDrivers", " Total Drivers")}
-                  value={dashboard.drivers.total}
-                  icon={<Users size={20} />}
-                />
-
-                <StatCard
-                  title={t("statsPage.workingNow", " Working Now")}
-                  value={dashboard.drivers.workingNow}
-                  icon={<Activity size={20} />}
-                  subtitle={t("statsPage.subtitle", " Currently On Shift")}
-                />
-
-                <StatCard
-                  title={t("statsPage.active", " Active Accounts")}
-                  value={dashboard.drivers.active}
-                  icon={<UserCheck size={20} />}
-                />
-
-                <StatCard
-                  title={t("statsPage.inactive", " Inactive Accounts")}
-                  value={dashboard.drivers.inactive}
-                  icon={<UserX size={20} />}
-                />
-              </section>
-
-              {/* =========================
                   PERIOD STATS
               ========================= */}
 
               <section className="mb-6 overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
-                <div className="flex flex-col gap-4 border-b border-[#EDF0F0] p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3">
                   <div className="flex items-center gap-3">
                     <h2 className="text-sm font-black text-[#07393C]">
                       {t("statsPage.performance", " Team Performance")}
@@ -377,17 +376,13 @@ export default function StatsPage() {
                     </button>
                   </div>
 
+                  {periodStats && <PeriodOverview stats={periodStats} />}
+
                   <PeriodSelector
                     value={selectedPeriod}
                     onChange={setSelectedPeriod}
                   />
                 </div>
-
-                {periodStats && (
-                  <div className="p-5">
-                    <PeriodOverview stats={periodStats} />
-                  </div>
-                )}
               </section>
 
               {/* =========================
@@ -792,28 +787,46 @@ function StatCard({
   title,
   value,
   icon,
-  subtitle,
 }: {
   title: string;
   value: number | string;
   icon: ReactNode;
-  subtitle?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold text-[#667577]">{title}</p>
+    <div className="flex items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-lg font-black leading-tight text-[#07393C]">
+          {value}
+        </p>
+        <p className="truncate text-[11px] font-semibold text-[#667577]">
+          {title}
+        </p>
+      </div>
+    </div>
+  );
+}
 
-          <div className="mt-2 text-3xl font-black text-[#07393C]">{value}</div>
-
-          {subtitle && (
-            <p className="mt-1 text-[10px] text-[#8A989A]">{subtitle}</p>
-          )}
+function CompactMetric({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: number | string;
+  icon: ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-1.5 rounded-lg border border-[#E1E7E7] bg-[#FAFCFC] px-2 py-1">
+      <div className="shrink-0 mr-2 text-[#2C666E] ">{icon}</div>
+      <div>
+        <div className="text-sm font-black leading-tight text-[#07393C]">
+          {value}
         </div>
-
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F4] text-[#07393C]">
-          {icon}
+        <div className="whitespace-nowrap text-[10px] font-bold text-[#667577]">
+          {label}
         </div>
       </div>
     </div>
@@ -844,13 +857,7 @@ function MetricCard({
   );
 }
 
-function SmallStat({
-  label,
-  value,
-}: {
-  label: string;
-  value: number;
-}) {
+function SmallStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl bg-[#F0EDEE] p-4">
       <div className="text-[9px] font-bold uppercase tracking-wide text-[#667577]">

@@ -3,7 +3,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type FormEvent,
+  type SubmitEvent,
   type ReactNode,
 } from "react";
 
@@ -136,7 +136,7 @@ export function DriverFormModal({
     setError(null);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (isSaving) return;
@@ -191,7 +191,7 @@ export function DriverFormModal({
         address: address || null,
         location: {
           type: "Point",
-          coordinates: [lng, lat], // GeoJSON: [longitude, latitude]
+          coordinates: [lng, lat], 
         },
       };
     } else if (address) {

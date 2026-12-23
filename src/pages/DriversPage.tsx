@@ -1,5 +1,11 @@
 import { useSupervisorLiveRefresh } from "../hooks/useSupervisorLiveRefresh";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   Plus,
@@ -15,6 +21,8 @@ import {
   PersonStanding,
   IdCard,
   UserRound,
+  ShoppingBag,
+  Timer,
 } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
@@ -225,7 +233,7 @@ export default function DriversPage() {
         <DashboardHeader />
 
         <main className="mx-auto max-w-full p-5 lg:p-4">
-          <div className="mb-3 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-black text-[#07393C]">
                 {t("supervisor.drivers", "Drivers")}
@@ -239,6 +247,26 @@ export default function DriversPage() {
               </p>
             </div>
 
+            <section className="grid flex-1 grid-cols-3 gap-2 lg:max-w-xl">
+              <SummaryCard
+                label={t("supervisor.totalDrivers", "Total Drivers")}
+                value={drivers.length}
+                icon={<Car size={16} />}
+              />
+
+              <SummaryCard
+                label={t("supervisor.workingNow", "Working Now")}
+                value={workingCount}
+                icon={<ShoppingBag size={16} />}
+              />
+
+              <SummaryCard
+                label={t("drivers.activeAccounts", "Active Accounts")}
+                value={activeCount}
+                icon={<Timer size={16} />}
+              />
+            </section>
+
             <button
               type="button"
               onClick={() => setCreateVisible(true)}
@@ -248,23 +276,6 @@ export default function DriversPage() {
               {t("drivers.createDriver", "Create Driver")}
             </button>
           </div>
-
-          <section className="mb-6 grid gap-4 sm:grid-cols-3">
-            <SummaryCard
-              label={t("supervisor.totalDrivers", "Total Drivers")}
-              value={drivers.length}
-            />
-
-            <SummaryCard
-              label={t("supervisor.workingNow", "Working Now")}
-              value={workingCount}
-            />
-
-            <SummaryCard
-              label={t("drivers.activeAccounts", "Active Accounts")}
-              value={activeCount}
-            />
-          </section>
 
           <section className="overflow-hidden rounded-2xl border border-[#D6DEDE] bg-white shadow-sm">
             <div className="flex flex-col gap-4 border-b border-[#E7EBEB] p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -576,11 +587,28 @@ function DetailItem({
   );
 }
 
-function SummaryCard({ label, value }: { label: string; value: number }) {
+function SummaryCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: number;
+  icon: ReactNode;
+}) {
   return (
-    <div className="rounded-2xl border border-[#D6DEDE] bg-white p-5 shadow-sm flex flex-row gap-3">
-      <p className=" text-3xl font-black text-[#07393C]">{value}</p>
-      <p className="text-xs font-semibold text-[#667577]">{label}</p>
+    <div className="flex items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4F4] text-[#07393C]">
+        {icon}
+      </div>
+      <div>
+        <p className="text-sm font-black leading-tight text-[#07393C]">
+          {value}
+        </p>
+        <p className="truncate text-[11px] font-semibold text-[#667577]">
+          {label}
+        </p>
+      </div>
     </div>
   );
 }

@@ -120,7 +120,7 @@ export default function IssuesPage() {
         <DashboardHeader />
 
         <main className="mx-auto max-w-full lg:p-3 ">
-          <div className="mb-1 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
             <div className=" grid-rows-2 gap-4 ">
               <h1 className="text-2xl font-black text-[#07393C]">
                 {t("issues.title", "Issues")}
@@ -135,6 +135,54 @@ export default function IssuesPage() {
               </p>
             </div>
 
+            {/* Filters */}
+            <section className="flex flex-1 flex-wrap items-center gap-2 rounded-xl border border-[#D6DEDE] bg-white px-3 py-2 shadow-sm lg:max-w-3xl">
+              <div className="flex flex-1 flex-wrap gap-1.5">
+                {filters.map((item) => {
+                  const active = category === item;
+
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => changeCategory(item)}
+                      className={[
+                        "rounded-full border px-3 py-1 text-[11px] font-bold transition",
+                        active
+                          ? "border-[#07393C] bg-[#07393C] text-white"
+                          : "border-[#D6DEDE] bg-white text-[#2C666E] hover:bg-[#F0EDEE]",
+                      ].join(" ")}
+                    >
+                      {item === "all"
+                        ? t("issues.all", "All")
+                        : categoryLabel(item)}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <select
+                value={driverId}
+                onChange={(event) => {
+                  setDriverId(event.target.value);
+                  setPage(1);
+                }}
+                className="h-8 rounded-lg border border-[#D6DEDE] bg-white px-2 text-xs text-[#07393C] outline-none focus:border-[#2C666E]"
+              >
+                <option value="">{t("issues.allDrivers", "All drivers")}</option>
+
+                {drivers.map((driver) => {
+                  const id = driver._id ?? driver.id;
+
+                  return id ? (
+                    <option key={id} value={id}>
+                      {driver.name}
+                    </option>
+                  ) : null;
+                })}
+              </select>
+            </section>
+
             <button
               type="button"
               onClick={() => void loadIssues()}
@@ -145,54 +193,6 @@ export default function IssuesPage() {
               {t("issues.refresh", "Refresh")}
             </button>
           </div>
-
-          {/* Filters */}
-          <section className="mb-2 flex flex-col gap-3 rounded-2xl border border-[#D6DEDE] bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap gap-2">
-              {filters.map((item) => {
-                const active = category === item;
-
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => changeCategory(item)}
-                    className={[
-                      "rounded-full border px-4 py-1.5 text-xs font-bold transition",
-                      active
-                        ? "border-[#07393C] bg-[#07393C] text-white"
-                        : "border-[#D6DEDE] bg-white text-[#2C666E] hover:bg-[#F0EDEE]",
-                    ].join(" ")}
-                  >
-                    {item === "all"
-                      ? t("issues.all", "All")
-                      : categoryLabel(item)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <select
-              value={driverId}
-              onChange={(event) => {
-                setDriverId(event.target.value);
-                setPage(1);
-              }}
-              className="h-10 rounded-xl border border-[#D6DEDE] bg-white px-3 text-sm text-[#07393C] outline-none focus:border-[#2C666E]"
-            >
-              <option value="">{t("issues.allDrivers", "All drivers")}</option>
-
-              {drivers.map((driver) => {
-                const id = driver._id ?? driver.id;
-
-                return id ? (
-                  <option key={id} value={id}>
-                    {driver.name}
-                  </option>
-                ) : null;
-              })}
-            </select>
-          </section>
 
           {error && (
             <div className="mb-4 rounded-xl border border-[#F5C2C2] bg-[#FDECEC] px-4 py-3 text-sm font-semibold text-[#B91C1C]">
