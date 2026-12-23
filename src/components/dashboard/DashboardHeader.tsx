@@ -35,7 +35,9 @@ export function DashboardHeader() {
 
           <div className="hidden items-center gap-3 rounded-xl border border-[#D6DEDE] bg-[#F8FAFA] px-3 py-2 sm:flex">
             <div className="flex flex-row gap-5">
-              <div className="text-xs font-bold text-[#0A090C]">{user?.name}</div>
+              <div className="text-xs font-bold text-[#0A090C]">
+                {user?.name}
+              </div>
 
               <div className="text-[10px] capitalize text-[#667577]">
                 {user?.role}
